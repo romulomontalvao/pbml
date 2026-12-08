@@ -5,6 +5,8 @@
 #     text_representation:
 #       extension: .py
 #       format_name: percent
+#       format_version: '1.3'
+#       jupytext_version: 1.19.8
 #   kernelspec:
 #     display_name: Python 3
 #     language: python
@@ -315,7 +317,7 @@ plt.show()
 #
 # **What to take away.** With sparse data, fitting the measurements is easy and
 # says little about the function between them; the network fills the gaps with
-# its own preferences. Dense data fixes that, but measurements are often
+# its own preferences. Dense data fix that, but measurements are often
 # expensive. The next notebook keeps the 8 sparse measurements and adds what we
 # know about the physics instead.
 #

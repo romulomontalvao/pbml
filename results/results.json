@@ -18,7 +18,7 @@
   "01_toy_supervised": {
     "n_params": 1153,
     "num_steps": 20000,
-    "wall_time_s": 0.6406894170213491,
+    "wall_time_s": 0.5875602079322562,
     "final_loss": 2.808546728516603e-10,
     "rel_l2": 1.4406193494796753,
     "rel_l2_vs_alias": 0.07281875854831832,
@@ -34,11 +34,32 @@
   "02_toy_physics_informed": {
     "n_params": 1153,
     "num_steps": 20000,
-    "wall_time_s": 1.1880189580842853,
+    "wall_time_s": 1.1232730839401484,
     "init_data_loss": 0.47690349817276,
-    "init_pde_loss": 18.062957763671875,
+    "init_res_loss": 18.062957763671875,
+    "init_grad_data": 0.5543773174285889,
+    "init_grad_res": 0.21319717168807983,
     "final_data_loss": 5.97170357607979e-09,
-    "final_pde_loss": 2.380116711719893e-05,
-    "rel_l2": 0.000365970132406801
+    "final_res_loss": 2.380116711719893e-05,
+    "rel_l2": 0.000365970132406801,
+    "weight_1_median": 0.0006267822463996708,
+    "weight_20_median": 0.0015754691557958722,
+    "weight_100_median": 0.005972598679363728
+  },
+  "03_toy_fourier_features": {
+    "n_params": 2161,
+    "n_params_plain": 1153,
+    "num_steps": 20000,
+    "wall_time_s": 4.019524457980879,
+    "rel_l2_ff": 0.004662676714360714,
+    "rel_l2_noff": 1.015438199043274,
+    "final_pde_loss_ff": 1.8916805856861174e-05,
+    "final_pde_loss_noff": 255.69015502929688,
+    "fourier_scale": 10.0,
+    "scale_1_median": 1.135953664779663,
+    "scale_2_median": 0.3297230899333954,
+    "scale_5_median": 0.00817074440419674,
+    "scale_10_median": 0.0047660465352237225,
+    "scale_20_median": 0.0023375721648335457
   }
 }

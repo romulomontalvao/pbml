@@ -55,6 +55,7 @@ def test_merge_results_adds_meta_and_keys_by_stem(tmp_path):
         (0.00131, "sci", r"1.3\times10^{-3}"),
         (1.4419, "fixed2", "1.44"),
         (0.9812, "fixed2", "0.98"),
+        (0.98912, "fixed3", "0.989"),
         (2368001, "int", "2,368,001"),
         (1153, "int", "1,153"),
     ],
@@ -75,3 +76,18 @@ def test_render_skips_missing_entries():
     tex = make_tables.render(results)
     assert r"\newcommand{\resSupRelErr}{1.44}" in tex
     assert "resInvKsq" not in tex
+
+
+def test_macro_table_has_no_duplicate_keys():
+    """A repeated key in the MACROS literal silently overrides the first one."""
+    import ast
+    import pathlib
+
+    tree = ast.parse(pathlib.Path(__file__).parents[1].joinpath("scripts/make_tables.py").read_text())
+    for node in ast.walk(tree):
+        targets = node.targets if isinstance(node, ast.Assign) else [getattr(node, "target", None)]
+        if isinstance(node, (ast.Assign, ast.AnnAssign)) and any(getattr(t, "id", None) == "MACROS" for t in targets):
+            keys = [k.value for k in node.value.keys]
+            assert len(keys) == len(set(keys)), sorted({k for k in keys if keys.count(k) > 1})
+            return
+    raise AssertionError("MACROS not found")

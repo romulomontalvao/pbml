@@ -49,13 +49,15 @@ MACROS: dict[str, tuple[str, str, str]] = {
     r"\resFwdSeedMin": ("04_helmholtz_forward", "rel_l2_seed_min", "pct"),
     r"\resFwdSeedMax": ("04_helmholtz_forward", "rel_l2_seed_max", "pct"),
     r"\resFwdBoundary": ("04_helmholtz_forward", "max_abs_boundary", "sci"),
-    r"\resFwdRelErr": ("04_helmholtz_forward", "rel_l2", "pct"),
-    r"\resFwdSeedMed": ("04_helmholtz_forward", "rel_l2_seed_median", "pct"),
-    r"\resFwdSeedMin": ("04_helmholtz_forward", "rel_l2_seed_min", "pct"),
-    r"\resFwdSeedMax": ("04_helmholtz_forward", "rel_l2_seed_max", "pct"),
-    r"\resFwdBoundary": ("04_helmholtz_forward", "max_abs_boundary", "sci"),
-    r"\resInvKsq": ("05_helmholtz_inverse", "ksq_final", "fixed2"),
-    r"\resInvRelErr": ("05_helmholtz_inverse", "rel_l2", "pct"),
+    r"\resInvKInit": ("05_helmholtz_inverse", "k2_init", "fixed2"),
+    r"\resInvK": ("05_helmholtz_inverse", "k2_final", "fixed3"),
+    r"\resInvRelErr": ("05_helmholtz_inverse", "rel_l2", "sci"),
+    r"\resInvKSoft": ("05_helmholtz_inverse", "k2_soft", "fixed2"),
+    r"\resInvRelErrSoft": ("05_helmholtz_inverse", "rel_l2_soft", "sci"),
+    r"\resInvKNoise": ("05_helmholtz_inverse", "k2_noise", "fixed3"),
+    r"\resInvRelErrNoise": ("05_helmholtz_inverse", "rel_l2_noise", "sci"),
+    r"\resInvKCoarse": ("05_helmholtz_inverse", "k2_coarse", "fixed3"),
+    r"\resInvKCorner": ("05_helmholtz_inverse", "k2_corner", "fixed3"),
     r"\resDONMean": ("06_helmholtz_deeponet", "err_mean", "pct"),
     r"\resDONMax": ("06_helmholtz_deeponet", "err_max", "pct"),
     r"\resDONOrig": ("06_helmholtz_deeponet", "err_orig", "pct"),
@@ -91,6 +93,8 @@ def format_value(value: float, kind: str) -> str:
         return rf"{mantissa:.1f}\times10^{{{exponent}}}"
     if kind == "fixed2":
         return f"{value:.2f}"
+    if kind == "fixed3":
+        return f"{value:.3f}"
     if kind == "int":
         return f"{int(value):,}"
     raise ValueError(f"unknown format kind: {kind}")

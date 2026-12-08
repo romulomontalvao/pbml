@@ -21,15 +21,15 @@
 # $$\Delta u + k^2 u = q \quad \text{in } \Omega = [-1, 1]^2, \qquad u = 0 \quad \text{on } \partial\Omega,$$
 #
 # with the same forcing $q$, but now the coefficient $k^2$ is **unknown**. In
-# exchange, the solution is measured at a few fixed **sensors** inside the
-# domain. The PINN must find both the field $u$ and the number $k^2$ (the true
+# return, the solution is measured, as in notebooks 01 to 03, at a few fixed
+# **sensors** inside the domain. The PINN must find both the field $u$ and the number $k^2$ (the true
 # value is 1).
 #
 # **What to look for.** Turning the forward solver into an inverse one takes a
 # single change: $k^2$ becomes one more trainable parameter. We also act on the
 # lesson of notebook 04, where most of the error came from the boundary
-# penalty: here the boundary condition is built into the network exactly. Watch its value
-# during training, and see how the estimate depends on how many sensors there
+# penalty: here the boundary condition is built into the field exactly. Watch
+# the estimate of $k^2$ during training, and see how it depends on how many sensors there
 # are, where they are, and how noisy they are.
 
 # %%
@@ -70,8 +70,8 @@ LEGEND = {"loc": "center left", "bbox_to_anchor": (1.02, 0.5)}
 # The manufactured solution and forcing of notebook 04, built with the true
 # value $k^2 = 1$. The network sees the forcing $q$, the boundary condition, and
 # the readings of 64 sensors on a fixed $8 \times 8$ grid inside the domain. Unlike
-# the collocation points, the sensors never move: they are instruments bolted to
-# the plate.
+# the collocation points, the sensors never move: they stand for instruments
+# installed at fixed positions.
 
 # %%
 K2_TRUE = 1.0
@@ -131,7 +131,7 @@ plt.show()
 #
 # $$u_\theta(x, y) = (1 - x^2)(1 - y^2)\,\mathcal{N}(x, y; \theta),$$
 #
-# which vanishes on the four edges whatever the weights are (Section 5.5). The
+# which vanishes on the four edges for any weights (Section 5.5). The
 # boundary condition holds exactly, and the boundary term disappears from the
 # loss.
 #
@@ -196,7 +196,8 @@ print(f"initial guess for k^2: {float(init_params(init_key)['k2']):.2f}")
 # The gradient of $\mathcal{J}$ with respect to $k^2$ comes out of the same
 # `value_and_grad` call as the gradients with respect to the weights. So that we
 # can compare with the approach of notebook 04, the code also supports the
-# plain network with a boundary term $\lambda_b \mathcal{J}_b$, $\lambda_b = 20$.
+# plain network with the boundary term (penalty) of notebook 04,
+# $\lambda_b \mathcal{J}_b$ with $\lambda_b = 20$.
 
 # %%
 LAMBDA_D, LAMBDA_B = 20.0, 20.0
@@ -212,7 +213,11 @@ def sample_batch(key):
 
 
 def make_train_step(u_fn, boundary_term):
-    """Training step for the field u_fn(net, x, y), with or without a boundary term."""
+    """Training step for the field u_fn(net, x, y), with or without a boundary term.
+
+    A function that builds functions: u_fn and boundary_term are fixed Python values
+    when jit compiles the step, so each choice gets its own compiled version.
+    """
 
     def residual(params, x, y):
         u = lambda x_, y_: u_fn(params["net"], x_, y_)
@@ -295,8 +300,8 @@ axs[0].plot(log["step"], log["k2"], label="estimated $k^2$")
 axs[0].axhline(K2_TRUE, color="k", ls=":", label="true value")
 axs[0].set_ylabel("$k^2$")
 axs[0].legend(**LEGEND)
-axs[1].semilogy(log["step"], log["data"], label=r"data loss $\mathcal{J}_d$")
-axs[1].semilogy(log["step"], log["res"], label=r"residual loss $\mathcal{J}_r$")
+axs[1].semilogy(log["step"], log["data"], label=r"data term $\mathcal{J}_d$")
+axs[1].semilogy(log["step"], log["res"], label=r"residual term $\mathcal{J}_r$")
 axs[1].semilogy(log["step"], log["error"], label="relative $L^2$ error")
 axs[1].set_xlabel("training step")
 axs[1].legend(**LEGEND)
@@ -304,91 +309,125 @@ plt.show()
 
 # %% [markdown]
 # The estimate moves from its initial guess to within about 1% of the true value,
-# and the field is recovered at the same time. Note what made this possible: for every value of $k^2$ the equation and the
-# boundary condition determine *some* field $u$; only the sensor readings say
-# which one is right. Without them, $k^2$ cannot be identified at all, since
-# $u = 0$ on the boundary for every $k$.
+# and the field is recovered at the same time.
+#
+# Why are the sensors needed at all? For every value of $k^2$ (except the
+# eigenvalues of $-\Delta$, Section 5.4), the equation and the boundary condition
+# have exactly one solution. Without sensors, every $k^2$ would therefore allow a
+# zero residual, and nothing in the loss would single out the true one (item 1
+# of "Try this"). The sensors say which of all these fields is the real one.
+#
+# How sensitive are the readings to $k^2$? Not very. The solution is made mostly
+# of modes of $-\Delta$ with eigenvalues near $2\pi^2 \approx 20$, and changing
+# $k^2$ by $\delta$ changes such a mode by roughly $\delta / (20 - 1)$, that is,
+# by about 5% of $\delta$. A 1% error in $k^2$ shows up as a 0.05% change in the
+# readings. That is why small errors elsewhere, in the field or in the data,
+# become much larger errors in $k^2$. The 1% bias above is a case in point: a
+# field error of $8 \times 10^{-4}$, multiplied by about 20.
 #
 # ## Why build in the boundary condition?
 #
 # Here is the same inverse problem solved the way notebook 04 solved the forward
-# one: the plain network, with the boundary condition as a penalty term.
+# one: the plain network, with the boundary condition as a penalty, from two
+# initializations.
 
 # %%
-_, log_soft = train(rng_key, sensors, NUM_STEPS, u_fn=u_soft, boundary_term=True, log_every=NUM_STEPS)
-print(f"boundary penalty: k^2 = {log_soft['k2'][-1]:.4f}, relative L2 error of u {log_soft['error'][-1]:.1e}")
-print(f"exact boundary:   k^2 = {log['k2'][-1]:.4f}, relative L2 error of u {log['error'][-1]:.1e}")
+soft_k2 = []
+for key in (rng_key, random.PRNGKey(0)):
+    _, lg = train(key, sensors, NUM_STEPS, u_fn=u_soft, boundary_term=True, log_every=NUM_STEPS)
+    soft_k2.append(lg["k2"][-1])
+    print(f"penalty:            k^2 = {lg['k2'][-1]:.4f}, relative L2 error of u {lg['error'][-1]:.1e}")
+print(f"exact boundary condition: k^2 = {log['k2'][-1]:.4f}, relative L2 error of u {log['error'][-1]:.1e}")
 
 # %% [markdown]
-# With the penalty, the field is off by a couple of percent near the boundary,
-# as in notebook 04, and $k^2$ absorbs part of that error: the estimate is
-# biased. An error in the forward model becomes an error in the inferred
-# parameter. That is why the inverse problem deserves the more accurate
-# formulation. (With 120,000 steps the penalty version also reaches
-# $k^2 \approx 0.99$, at three times the cost.)
+# With the penalty, the field is off by a percent or two near the boundary, as in
+# notebook 04, and the low sensitivity just described turns that into an error of
+# several percent in $k^2$, by an amount that depends on the initialization. An
+# error in the forward model becomes a bias in the inferred parameter, which is
+# why the inverse problem deserves the more accurate formulation. (The penalty
+# version also gets closer with more training, at several times the cost.)
 #
 # ## Which sensors?
 #
-# An estimate is only as good as the measurements behind it. We retrain with
-# three other layouts: the same 64 sensors with 5% noise added to their
-# readings, a coarse $3 \times 3$ grid, and 9 sensors crowded into one corner of
-# the plate.
+# An estimate is only as good as the readings behind it. First, exact readings
+# from two other layouts: a coarse $3 \times 3$ grid, and 3 sensors on the
+# diagonal $x + y = 0$.
 
 # %%
-noise_key = random.PRNGKey(7)
 x9, y9 = sensor_grid(3)
-xc, yc = sensor_grid(3, lo=0.5, hi=0.9)
+x_diag = np.array([-0.5, 0.0, 0.5])
+y_diag = -x_diag
 layouts = {
     "8x8": sensors,
-    "8x8, 5% noise": {"x": x_sens, "y": y_sens,
-                      "u": u_sens + 0.05 * np.abs(u_sens).max() * np.asarray(random.normal(noise_key, u_sens.shape))},
     "3x3": {"x": x9, "y": y9, "u": np.asarray(vmap(u_true_fn)(x9, y9))},
-    "3x3 in a corner": {"x": xc, "y": yc, "u": np.asarray(vmap(u_true_fn)(xc, yc))},
+    "3 on the diagonal": {"x": x_diag, "y": y_diag, "u": np.asarray(vmap(u_true_fn)(x_diag, y_diag))},
 }
-layout_results = {"8x8": (log["k2"][-1], log["error"][-1])}
-for name, layout in list(layouts.items())[1:]:
-    _, lg = train(rng_key, layout, NUM_STEPS, log_every=NUM_STEPS)
-    layout_results[name] = (lg["k2"][-1], lg["error"][-1])
-for name, (k2, err) in layout_results.items():
-    print(f"{name:18s}: k^2 = {k2:.4f} (error {abs(k2 - K2_TRUE):.1e}), relative L2 error of u {err:.1e}")
+layout_k2 = {"8x8": log["k2"][-1]}
+for name in ("3x3", "3 on the diagonal"):
+    _, lg = train(rng_key, layouts[name], NUM_STEPS, log_every=NUM_STEPS)
+    layout_k2[name] = lg["k2"][-1]
+for name, k2 in layout_k2.items():
+    print(f"{name:18s}: k^2 = {k2:.4f}")
 
-fig, axs = plt.subplots(1, 4, figsize=(11, 3.2), sharey=True)
+fig, axs = plt.subplots(1, 3, figsize=(9, 3.2), sharey=True)
 for ax, (name, layout) in zip(axs, layouts.items()):
     ax.contourf(xs, ys, u_true, levels=64, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
     ax.plot(layout["x"], layout["y"], "k.", ms=4)
-    ax.set_title(f"{name}\n$k^2$ = {layout_results[name][0]:.3f}", fontsize=8)
+    ax.set_title(f"{name}: $k^2$ = {layout_k2[name]:.3f}", fontsize=8)
     ax.set_aspect("equal")
     ax.set_xlabel("$x$")
 axs[0].set_ylabel("$y$")
 plt.show()
 
 # %% [markdown]
-# With exact readings, the number and placement of the sensors hardly matter
-# here: even 9 sensors crowded into one corner give $k^2$ within about 1%. The
-# equation does most of the work. For each value of $k^2$ it allows exactly one
-# field, and a handful of exact readings are enough to tell which value fits.
-# The small remaining bias is about the same for every layout, so it comes from
-# the approximate solution rather than from the sensors.
+# Nine exact readings do as well as 64. The 3 diagonal sensors, however, give a
+# meaningless estimate. The reason is that $u = (x + y)\sin(\pi x)\sin(\pi y)$ is
+# zero on that diagonal for *every* $k^2$: the problem is antisymmetric about
+# the line, so the readings are zero whatever $k^2$ is, and they carry no
+# information about it. Where the sensors are matters more than how many there
+# are.
 #
-# Noise is a different matter: with 5% noise the field error grows several times,
-# and $k^2$ absorbs part of the misfit. Real sensors are noisy, and then their
-# number does matter (item 2 of "Try this").
+# Now noise. Real readings are never exact. We add 5% Gaussian noise (relative
+# to the largest reading) to the $8 \times 8$ and $3 \times 3$ layouts, with five
+# different noise draws each.
+
+# %%
+noise_keys = random.split(random.PRNGKey(7), 1 if QUICK else 5)
+noise_k2 = {}
+for name in ("8x8", "3x3"):
+    layout = layouts[name]
+    noise_k2[name] = []
+    for key in noise_keys:
+        noise = 0.05 * np.abs(u_sens).max() * np.asarray(random.normal(key, layout["u"].shape))
+        _, lg = train(rng_key, {**layout, "u": layout["u"] + noise}, NUM_STEPS, log_every=NUM_STEPS)
+        noise_k2[name].append(lg["k2"][-1])
+    print(f"{name}, 5% noise: k^2 = " + ", ".join(f"{k:.3f}" for k in noise_k2[name]))
+
+# %% [markdown]
+# With noise the estimate scatters by tens of percent, even with 64 sensors.
+# This is the low sensitivity at work: the readings change by only about 0.05%
+# for a 1% change in $k^2$, so noise of a few percent in the readings
+# overwhelms the signal. More sensors narrow the scatter only a little here.
+# Real inverse problems are decided by this balance between noise, sensitivity
+# and the amount of data.
 #
 # **What to take away.** In a PINN, an unknown coefficient is just one more
 # trainable parameter, and the same loss and the same optimizer recover it
-# together with the field. Whether it *can* be recovered is decided by the data:
-# the sensors must carry information that the equation and the boundary
-# condition alone do not.
+# together with the field. Whether it *can* be recovered, and how well, is
+# decided by the data: the sensors must be sensitive to the unknown, and the
+# noise in their readings is amplified by how weakly they depend on it. Each new
+# forcing or coefficient still costs a full training run; the next notebooks
+# learn the map from forcing to solution once, for a whole family of forcings.
 #
 # ## Try this
 #
-# 1. Remove the sensors altogether ($\lambda_d = 0$). What does the optimizer do
-#    with $k^2$?
-# 2. Repeat the noisy run with 1% and 10% noise, with several noise draws, and
-#    with the $3 \times 3$ grid instead of $8 \times 8$. How does the error in
-#    $k^2$ depend on the noise level and on the number of sensors?
-# 3. Make the problem harder: build $q$ with $k^2 = 10$ (`K2_TRUE`) and start the
-#    guess in $[0, 3)$. Is the estimate still found?
+# 1. Remove the sensors altogether ($\lambda_d = 0$). Every $k^2$ is then a
+#    minimizer; what does the optimizer do with it?
+# 2. Repeat the noisy runs with 1% and 10% noise. How does the scatter of $k^2$
+#    depend on the noise level?
+# 3. Build $q$ with $k^2 = 10$ (`K2_TRUE`) and start the guess in $[0, 3)$. Then
+#    try $k^2 = 12$, close to the eigenvalue $5\pi^2/4 \approx 12.3$. What
+#    happens?
 
 # %%
 # Save results: scripts/run_all.py collects them into results/results.json
@@ -400,12 +439,15 @@ results = {
     "k2_init": float(init_params(init_key)["k2"]),
     "k2_final": log["k2"][-1],
     "rel_l2": log["error"][-1],
-    "k2_soft": log_soft["k2"][-1],
-    "rel_l2_soft": log_soft["error"][-1],
+    "k2_soft_min": float(min(soft_k2)),
+    "k2_soft_max": float(max(soft_k2)),
+    "k2_coarse": float(layout_k2["3x3"]),
+    "k2_diag": float(layout_k2["3 on the diagonal"]),
+    "k2_noise_fine_min": float(min(noise_k2["8x8"])),
+    "k2_noise_fine_max": float(max(noise_k2["8x8"])),
+    "k2_noise_coarse_min": float(min(noise_k2["3x3"])),
+    "k2_noise_coarse_max": float(max(noise_k2["3x3"])),
 }
-for name, key in (("8x8, 5% noise", "noise"), ("3x3", "coarse"), ("3x3 in a corner", "corner")):
-    results[f"k2_{key}"] = float(layout_results[name][0])
-    results[f"rel_l2_{key}"] = float(layout_results[name][1])
 out_dir = pathlib.Path(os.environ.get("PBML_RESULTS_DIR", "../results"))
 out_dir.mkdir(parents=True, exist_ok=True)
 (out_dir / "05_helmholtz_inverse.json").write_text(json.dumps(results, indent=2))

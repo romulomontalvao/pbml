@@ -132,7 +132,7 @@ print("trainable parameters:", n_params)
 # %% [markdown]
 # ## The loss
 #
-# The loss now has two terms (Section 5.2 of the notes): the misfit of notebook
+# The loss now has two terms (Section 5.4 of the notes): the misfit of notebook
 # 01, now called the **data term** $\mathcal{J}_d$, and the **residual term**
 # $\mathcal{J}_r$,
 #

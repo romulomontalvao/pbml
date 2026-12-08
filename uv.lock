@@ -1671,6 +1671,7 @@ dependencies = [
     { name = "numpy" },
     { name = "optax" },
     { name = "scienceplots" },
+    { name = "scipy" },
 ]
 
 [package.dev-dependencies]
@@ -1692,6 +1693,7 @@ requires-dist = [
     { name = "numpy", specifier = ">=1.24" },
     { name = "optax", specifier = ">=0.2.9" },
     { name = "scienceplots", specifier = ">=2.2.2" },
+    { name = "scipy", specifier = ">=1.18.1" },
 ]
 
 [package.metadata.requires-dev]

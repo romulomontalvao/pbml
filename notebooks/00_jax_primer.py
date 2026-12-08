@@ -113,7 +113,7 @@ print("b_new =", b_new)
 # **What to notice.** Immutability is what lets JAX treat a Python function as a
 # mathematical function: same input, same output, no hidden changes. The
 # transformations below (`grad`, `vmap`, `jit`) rely on that. It does not cost a
-# copy per update inside compiled code (Section 4): the compiler updates arrays
+# copy per update inside compiled code (part 4): the compiler updates arrays
 # in place whenever it can.
 #
 # ## 2. `grad`: derivatives of Python functions
@@ -253,7 +253,7 @@ def best_time(fn, arg, repeats=20):
     return min(times)
 
 
-root_key = random.PRNGKey(42)  # the one key this notebook starts from (Section 5)
+root_key = random.PRNGKey(42)  # the one key this notebook starts from (part 5)
 root_key, data_key = random.split(root_key)
 x_big = random.normal(data_key, (2_000_000,))
 selu_jit = jit(selu)
@@ -380,10 +380,10 @@ print(f"gradient descent, loss after {num_steps} steps: {loss_gd:.2e}")
 
 # %% [markdown]
 # **What to notice.** `grad(loss_fn)` differentiates with respect to the
-# *parameters* (its first argument), while in Section 2 we differentiated with
+# *parameters* (its first argument), while in part 2 we differentiated with
 # respect to the *input* $x$. A PINN does both: derivatives in $x$ build the
 # residual of the differential equation, and the derivative in the parameters
-# trains the network. Section 8 shows the first half on a trained network.
+# trains the network. Part 8 shows the first half on a trained network.
 #
 # ## 8. The same network with Flax and Optax: the course skeleton
 #
@@ -497,14 +497,14 @@ plt.show()
 #
 # ## Try this
 #
-# 1. Replace `jnp.tanh` with `jax.nn.relu` in Section 2, where
+# 1. Replace `jnp.tanh` with `jax.nn.relu` in part 2, where
 #    $\mathrm{relu}(x) = \max(0, x)$ is a straight line on each side of zero.
 #    Compute its second derivative. Why is it zero almost everywhere, and what
 #    would that mean for a PINN that needs $u''$? (Section 4.4 of the notes.)
 # 2. Remove `@jit` from `train_step` and time the training loop: put
 #    `t0 = time.perf_counter()` before the loop and
 #    `print(time.perf_counter() - t0)` after it.
-# 3. Repeat the finite-difference comparison of Section 2 after enabling double
+# 3. Repeat the finite-difference comparison of part 2 after enabling double
 #    precision (`jax.config.update("jax_enable_x64", True)` in the first code
 #    cell, then restart the kernel). How much smaller does the best error get?
 

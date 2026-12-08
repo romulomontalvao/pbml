@@ -312,18 +312,23 @@ plt.show()
 # and the field is recovered at the same time.
 #
 # Why are the sensors needed at all? For every value of $k^2$ (except the
-# eigenvalues of $-\Delta$, Section 5.4), the equation and the boundary condition
+# eigenvalues of $-\Delta$, notebook 04), the equation and the boundary condition
 # have exactly one solution. Without sensors, every $k^2$ would therefore allow a
 # zero residual, and nothing in the loss would single out the true one (item 1
 # of "Try this"). The sensors say which of all these fields is the real one.
 #
-# How sensitive are the readings to $k^2$? Not very. The solution is made mostly
-# of modes of $-\Delta$ with eigenvalues near $2\pi^2 \approx 20$, and changing
-# $k^2$ by $\delta$ changes such a mode by roughly $\delta / (20 - 1)$, that is,
-# by about 5% of $\delta$. A 1% error in $k^2$ shows up as a 0.05% change in the
-# readings. That is why small errors elsewhere, in the field or in the data,
-# become much larger errors in $k^2$. The 1% bias above is a case in point: a
-# field error of $8 \times 10^{-4}$, multiplied by about 20.
+# How sensitive are the readings to $k^2$? Not very. Write the solution in the
+# sine modes $\sin\big(m\pi(x+1)/2\big)\sin\big(n\pi(y+1)/2\big)$, which vanish
+# on the boundary; mode $(m, n)$ has eigenvalue $\mu = \frac{\pi^2}{4}(m^2 + n^2)$
+# of $-\Delta$. Its amplitude in the solution is $\hat q / (k^2 - \mu)$, so
+# changing $k^2$ by $\delta$ changes it by the fraction $\delta / (\mu - k^2)$.
+# This solution has about half its energy in the modes with
+# $\mu = 5\pi^2/4 \approx 12.3$ and half in those with $\mu = 13\pi^2/4 \approx 32.1$;
+# overall, changing $k^2$ by $\delta$ changes the field by about $\delta / 16$.
+# A 1% error in $k^2$ shows up as a change of less than 0.1% in the readings.
+# That is why small errors elsewhere, in the field or in the data, become much
+# larger errors in $k^2$. The 1% bias above is a case in point: a field error of
+# $8 \times 10^{-4}$, multiplied by about 15.
 #
 # ## Why build in the boundary condition?
 #

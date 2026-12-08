@@ -108,16 +108,16 @@ plt.show()
 #
 # $$\gamma(s) = \big[\cos(b_1 s), \ldots, \cos(b_{16} s),\ \sin(b_1 s), \ldots, \sin(b_{16} s)\big],$$
 #
-# where $s \in [-1, 1]$ is the rescaled input and the 16 frequencies $b_k$ are
+# where $s \in [-1, 1]$ is the rescaled input and the 16 frequencies $\omega_k$ are
 # trainable, initialized from a normal distribution with standard deviation
 # $\sigma$ (`fourier_scale` in the code). The 32 features $\gamma(s)$ then go
 # through the same two hidden layers.
 #
-# How large should $\sigma$ be? The $b_k$ multiply $s$, not $x$, so we must
+# How large should $\sigma$ be? The $\omega_k$ multiply $s$, not $x$, so we must
 # compare them with the frequency of the solution *in $s$*. Since
 # $x = 3(s + 1)$, $\sin(30x) = \sin(90 s + 90)$: angular frequency 90 in $s$ (the
 # constant phase 90 does not matter). The hidden layers combine the features
-# into sums and differences of their frequencies, so the $b_k$ need not reach 90
+# into sums and differences of their frequencies, so the $\omega_k$ need not reach 90
 # themselves, but they must not be far too low. We use $\sigma = 10$ and test
 # the choice at the end of the notebook.
 
@@ -289,7 +289,7 @@ plt.show()
 #
 # The embedding adds one hyperparameter, $\sigma$. We train the Fourier network
 # with seven values, each from three different initializations, and record the
-# final error. We also record how far the frequencies $b_k$ move during training.
+# final error. We also record how far the frequencies $\omega_k$ move during training.
 
 # %%
 scales = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]
@@ -303,7 +303,7 @@ for scale in scales:
 
 B_init = np.abs(np.asarray(fourier.init(init_key, 0.0)["params"]["FourierFeatures_0"]["B"]))
 B_final = np.abs(np.asarray(params_ff["params"]["FourierFeatures_0"]["B"]))
-print(f"\nsigma = {FOURIER_SCALE:.0f}, largest |b_k|: {B_init.max():.1f} before training, {B_final.max():.1f} after")
+print(f"\nsigma = {FOURIER_SCALE:.0f}, largest |omega_k|: {B_init.max():.1f} before training, {B_final.max():.1f} after")
 
 fig, ax = plt.subplots(figsize=(4.5, 3))
 for i, scale in enumerate(scales):
@@ -319,11 +319,11 @@ plt.show()
 # Three regimes appear.
 #
 # - **$\sigma$ too small (1 or 2).** The features vary too slowly, and the
-#   network is back to the plain network's problem. Training the $b_k$ does not
+#   network is back to the plain network's problem. Training the $\omega_k$ does not
 #   rescue it: as the printout shows, they hardly move. Adam changes each
 #   parameter by at most about the learning rate, $10^{-3}$, per step.
 # - **$\sigma$ from about 5 to 20.** Every run succeeds. None of the initial
-#   $b_k$ is anywhere near 90; the hidden layers build the oscillation by
+#   $\omega_k$ is anywhere near 90; the hidden layers build the oscillation by
 #   combining features.
 # - **$\sigma$ too large.** At 50 the error is already larger, and at 100 the fit
 #   fails. Some features now oscillate faster than the 201 collocation points can

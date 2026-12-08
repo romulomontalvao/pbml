@@ -228,8 +228,27 @@ print("trainable parameters:", n_params)
 # sensors. Here $q$ is a known formula, so the batch carries the coefficients $c$
 # of each forcing, and they are used **only to evaluate $q$**, never $u$. In an
 # application $q$ would be known analytically or interpolated from the sensor
-# values; for these smooth forcings, a cubic spline through the 256 sensor values
-# reproduces $q$ to about 0.1%, far below the error of the network.
+# values. For these smooth forcings that would cost little accuracy, as a cubic
+# spline through the 256 sensor values shows:
+
+# %%
+from scipy.interpolate import RectBivariateSpline
+
+
+def spline_error(c, q_sens):
+    # relative L2 error of a cubic spline through the 16 x 16 sensor values of q, on the 101 x 101 grid
+    spline = RectBivariateSpline(np.asarray(y_sens), np.asarray(x_sens), np.asarray(q_sens).reshape(N_SENSORS, N_SENSORS))
+    q_spline = spline(np.asarray(ys), np.asarray(xs))  # rows are y, as in on_grid
+    q_exact = np.asarray(on_grid(lambda x, y: q_family_fn(c, x, y), xs, ys))
+    return np.linalg.norm(q_spline - q_exact) / np.linalg.norm(q_exact)
+
+
+spline_errors = [spline_error(c_test[i], q_test[i]) for i in range(20)]
+print(f"cubic spline through the sensors: relative L2 error of q, mean over 20 test forcings {np.mean(spline_errors):.1e}")
+
+# %% [markdown]
+# That is far below the error of the network, so evaluating $q$ from its
+# formula does not flatter this notebook.
 
 # %%
 BATCH_F, BATCH_P = 32, 128
@@ -332,7 +351,7 @@ plt.show()
 # A step evaluates the residual at 4,096 points, each with second derivatives of
 # the network, plus the network itself at 16,384 boundary points. Notebook 06
 # evaluated the network, without derivatives, at 16,384 points per step. A step
-# here takes about 1.5 times as long (wall time on a laptop CPU). The loss terms
+# here takes roughly 1.5 times as long (wall time on a laptop CPU). The loss terms
 # stay noisy because every step sees different forcings and points.
 #
 # ## Results on unseen forcings
@@ -485,6 +504,7 @@ results = {
     "err_orig": err_orig,
     "err_mean_x3": float(errors_x3.mean()),
     "err_cubic": err_cubic,
+    "q_spline_err": float(np.mean(spline_errors)),
     "err_cubic_refined": err_cubic_refined,
     "err_family_refined": err_family_refined,
     "refine_steps": REFINE_STEPS,

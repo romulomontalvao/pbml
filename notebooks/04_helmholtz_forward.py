@@ -271,7 +271,7 @@ def rel_l2_error(params):
 # zero over the run (a cosine schedule). The slow exponential decay used so far
 # leaves the rate at $0.9 \times 10^{-3}$ after 20,000 steps; with random
 # collocation points, every step then follows a noisy gradient with a sizable
-# step, and the error keeps jumping by a factor of two until the end. Letting the
+# step, and the error keeps fluctuating noticeably until the end. Letting the
 # step size shrink lets the parameters settle.
 
 # %%
@@ -369,9 +369,9 @@ print(f"largest |u_theta - u| in the domain: {float(jnp.abs(u_pred - u_true).max
 #    (`optax.lbfgs`) on a *fixed* set of at least 2,000 collocation points (fewer
 #    points will be overfitted). The line search needs the loss value:
 #    see `optax.value_and_grad_from_state` in the Optax documentation.
-# 3. Raise $k$ to 4 or 7; `q_fn` follows automatically. Avoid
+# 3. Raise $k$ to 4 or 6; `q_fn` follows automatically. Avoid
 #    $k^2 = \frac{\pi^2}{4}(m^2 + n^2)$ (for example $k = \pi/\sqrt{2}$): there the
-#    problem has no unique solution, and $k = 8$ is dangerously close to one.
+#    problem has no unique solution; $k = 5$, 7 and 8 are all within 0.4 of one.
 #    Note that only the operator changes; the solution is the same smooth
 #    function.
 

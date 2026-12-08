@@ -210,7 +210,7 @@ print("trainable parameters:", n_params)
 #
 # Each step draws 64 training functions, evaluates the exact solution of each at
 # 256 random points, and takes an Adam step on the mean squared error
-# (Section 6.4). There is no PDE residual: this network learns from data only.
+# (Section 6.2). There is no PDE residual: this network learns from data only.
 # The learning rate decays by a factor of 0.8 every 2,000 steps, to about
 # $10^{-4}$ at the end: a schedule that, unlike the one notebook 04 replaced,
 # does decay. All numbers below come from a single training run.
@@ -328,8 +328,8 @@ ax.set_ylabel("number of test functions")
 plt.show()
 
 # %% [markdown]
-# A prediction takes milliseconds, but the training took minutes, about as long
-# as one PINN run of notebook 04, and the 1,000 training solutions had to come
+# A prediction takes milliseconds, but the training took minutes, about ten
+# times as long as the PINN of notebook 04, and the 1,000 training solutions had to come
 # from somewhere. Learning an operator pays off when it is used many times
 # (Section 6.2). A classical solver can also be fast per forcing: factor the
 # discretized operator once, and each new forcing costs one back-substitution.

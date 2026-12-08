@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 08 · A Fourier neural operator, and what discretization invariance means
 #
-# *Companion notes, Section 7.9. Theory: Section 6.5.*
+# *Companion notes, Section 7.9. Theory: Sections 6.2 and 6.5.*
 #
 # **What changes from notebooks 06 and 07.** The DeepONet read the forcing at
 # 256 fixed sensors and returned the solution at any point. A **Fourier neural
@@ -360,7 +360,7 @@ plt.show()
 
 # %% [markdown]
 # The network runs on every grid, but it is accurate only on the one it was
-# trained on. On the finer grids the error is eight to eleven times larger. On
+# trained on. On the finer grids the error is about eight to eleven times larger. On
 # the $16 \times 16$ grid, which cannot hold the 12 modes the layers were trained
 # with, the prediction is useless. Discretization invariance is a property of the
 # architecture, not a guarantee of accuracy (Section 6.5).
@@ -373,7 +373,7 @@ plt.show()
 # that a coarse grid cannot represent, which fold onto lower ones (*aliasing*:
 # on $N$ points, frequency $N - k$ looks exactly like frequency $k$), differently
 # on each grid (Bartolucci et al., 2023). We have not isolated the cause here:
-# fewer modes, or padding before the lifting, leave the finer grids about where
+# in runs not included here, fewer modes, or padding before the lifting, left the finer grids about where
 # they are.
 #
 # ## Outside the training family
@@ -413,7 +413,7 @@ print(f"cubic forcing (outside the family): error {err_cubic:.0%}")
 # from 1,000 solutions. The physics-informed DeepONet learned it from the
 # equation alone, at a higher cost per step. The FNO was the most accurate on its
 # training grid, but tied to it. None of them extrapolates reliably outside its
-# training family. Table 7.3 of the notes collects the numbers; a fair comparison
+# training family. The comparison table at the end of Section 7 of the notes collects the numbers; a fair comparison
 # is a good closing exercise.
 #
 # ## Try this

@@ -97,9 +97,6 @@ r"\resInvKInit": ("05_helmholtz_inverse", "k2_init", "fixed2"),
     r"\resFNOMax": ("08_helmholtz_fno", "err_max", "pct"),
     r"\resFNOOrig": ("08_helmholtz_fno", "err_orig", "pct"),
 }
-for _res, _word in [(16, "Sixteen"), (32, "ThirtyTwo"), (64, "SixtyFour"), (101, "HundredOne"), (128, "HundredTwentyEight")]:
-    MACROS[rf"\resFNOMean{_word}"] = ("08_helmholtz_fno", f"superres_{_res}_mean", "pct")
-    MACROS[rf"\resFNOMax{_word}"] = ("08_helmholtz_fno", f"superres_{_res}_max", "pct")
 
 
 def _sig2(x: float) -> str:
@@ -127,7 +124,7 @@ def format_value(value: float, kind: str) -> str:
     if kind == "fixed3":
         return f"{value:.3f}"
     if kind == "int":
-        return f"{int(value):,}"
+        return f"{round(value):,}".replace(",", "{,}")
     raise ValueError(f"unknown format kind: {kind}")
 
 

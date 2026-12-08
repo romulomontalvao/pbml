@@ -15,6 +15,7 @@ dependencies = [
     "jupyterlab>=4",
     "jupytext>=1.16",
     "ipykernel>=6",
+    "scipy>=1.18.1",
 ]
 
 [project.scripts]

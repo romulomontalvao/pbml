@@ -57,7 +57,7 @@ def test_merge_results_adds_meta_and_keys_by_stem(tmp_path):
         (0.9812, "fixed2", "0.98"),
         (0.98912, "fixed3", "0.989"),
         (1.34, "fixed1", "1.3"),
-        (2368001, "int", "2,368,001"),
+        (2368001, "int", "2{,}368{,}001"),
         (1153, "int", "1,153"),
     ],
 )

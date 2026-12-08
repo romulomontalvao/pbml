@@ -12,6 +12,7 @@ import pathlib
 import matplotlib.pyplot as plt
 import numpy as np
 from matplotlib.colors import TwoSlopeNorm
+from matplotlib.ticker import NullFormatter
 
 from figstyle import COLORS, OPERATORS, setup
 
@@ -77,6 +78,9 @@ def toy_supervised(W):
     ax.loglog(h, d["sweep_median"], "o-", ms=3, color=COLORS["blue"], label="network, median of 5 runs")
     ax.loglog(h, d["sweep_spline"], "s--", ms=3, color=COLORS["gray"], label="cubic spline")
     ax.axvline(np.pi / 6, color=COLORS["exact"], lw=0.6, ls=":")
+    ax.xaxis.set_minor_formatter(NullFormatter())  # log axis: label only the chosen ticks
+    ax.set_xticks([0.1, 0.2, 0.4, 0.8])
+    ax.set_xticklabels(["0.1", "0.2", "0.4", "0.8"])
     ax.set_xlabel(r"spacing $h$ (dotted: $\pi/6$)")
     ax.set_ylabel(r"relative $L^2$ error")
     ax.set_title("(b) error against spacing")
@@ -119,6 +123,7 @@ def toy_fourier(W):
     s, e = d["scales"], d["scale_errors"]
     ax.fill_between(s, e.min(1), e.max(1), color=COLORS["blue"], alpha=0.2, lw=0)
     ax.loglog(s, np.median(e, 1), "o-", ms=3, color=COLORS["blue"], label="Fourier features, median of 3 runs")
+    ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel(r"scale $\sigma$")
     ax.set_ylabel(r"relative $L^2$ error")
     ax.set_title(r"(b) error against $\sigma$")
@@ -201,6 +206,7 @@ def operator_errors(W):
                        ("FNO", "08_helmholtz_fno")):
         ax.hist(load(stem)["errors"], bins=bins, histtype="step", lw=1.2, color=OPERATORS[name], label=name)
     ax.set_xscale("log")
+    ax.xaxis.set_minor_formatter(NullFormatter())
     ax.set_xlabel(r"relative $L^2$ error")
     ax.set_ylabel("test forcings")
     ax.set_title("(a) errors on the 200 test forcings")

@@ -451,7 +451,8 @@ results = {
 out_dir = pathlib.Path(os.environ.get("PBML_RESULTS_DIR", "../results"))
 out_dir.mkdir(parents=True, exist_ok=True)
 (out_dir / "05_helmholtz_inverse.json").write_text(json.dumps(results, indent=2))
+u_pred = on_grid(lambda x, y: u_hard(state.params["net"], x, y), xs, ys)
 np.savez(out_dir / "05_helmholtz_inverse.npz", step=log["step"], k2=log["k2"], error=log["error"],
-         data=log["data"], res=log["res"], x_sens=x_sens, y_sens=y_sens)
+         data=log["data"], res=log["res"], x_sens=x_sens, y_sens=y_sens, xs=xs, ys=ys, u_true=u_true, u_pred=u_pred)
 for k, v in results.items():
     print(f"RESULT {k} = {v}")

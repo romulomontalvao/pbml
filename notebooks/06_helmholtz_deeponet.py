@@ -446,6 +446,7 @@ results = {
     "err_mean_lstsq_x3": float(errors_ls_x3.mean()),
     "predict_time_s": predict_time,
     "predict_time_ms": 1e3 * predict_time,
+    "ms_per_step": 1e3 * wall_time / NUM_STEPS,
 }
 for name, key in (("cubic", "cubic"), ("higher frequency", "freq"), ("localized bump", "bump")):
     results[f"err_{key}"], results[f"err_{key}_lstsq"] = outside_errors[name]
@@ -453,6 +454,7 @@ out_dir = pathlib.Path(os.environ.get("PBML_RESULTS_DIR", "../results"))
 out_dir.mkdir(parents=True, exist_ok=True)
 (out_dir / "06_helmholtz_deeponet.json").write_text(json.dumps(results, indent=2))
 np.savez(out_dir / "06_helmholtz_deeponet.npz", errors=errors, errors_x3=errors_x3, xs=xs, ys=ys,
-         u_orig=u_orig, u_orig_pred=u_orig_pred, step=log["step"], loss=log["loss"], error=log["error"])
+         u_orig=u_orig, u_orig_pred=u_orig_pred, c_example=c_test[0], q_example=on_grid(lambda x, y: q_family_fn(c_test[0], x, y), xs, ys),
+         u_example=grid_solution(c_test[0]).reshape(len(ys), len(xs)), u_example_pred=predict_on_grid(state.params, q_test[0]), step=log["step"], loss=log["loss"], error=log["error"])
 for k, v in results.items():
     print(f"RESULT {k} = {v}")

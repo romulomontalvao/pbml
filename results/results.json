@@ -81,7 +81,7 @@
   "05_helmholtz_inverse": {
     "n_params": 3298,
     "num_steps": 40000,
-    "wall_time_s": 20.928331166971475,
+    "wall_time_s": 21.08721941697877,
     "n_sensors": 64,
     "k2_init": 1.249459147453308,
     "k2_final": 0.9891191124916077,
@@ -98,7 +98,7 @@
   "06_helmholtz_deeponet": {
     "n_params": 49921,
     "num_steps": 20000,
-    "wall_time_s": 157.1649427919183,
+    "wall_time_s": 153.98434358392842,
     "err_mean": 0.02192108705639839,
     "err_median": 0.0204036682844162,
     "err_max": 0.04587138071656227,
@@ -106,13 +106,30 @@
     "err_mean_x3": 0.15527977049350739,
     "err_mean_lstsq": 5.840985863869719e-07,
     "err_mean_lstsq_x3": 5.8466252994549e-07,
-    "predict_time_s": 0.0013689999468624592,
-    "predict_time_ms": 1.3689999468624592,
+    "predict_time_s": 0.001292250002734363,
+    "predict_time_ms": 1.292250002734363,
+    "ms_per_step": 7.699217179196421,
     "err_cubic": 3.8188509941101074,
     "err_cubic_lstsq": 0.770642876625061,
     "err_freq": 2.1018006801605225,
     "err_freq_lstsq": 1.0,
     "err_bump": 2.382338047027588,
     "err_bump_lstsq": 1.0077080726623535
+  },
+  "07_helmholtz_pi_deeponet": {
+    "n_params": 49921,
+    "num_steps": 20000,
+    "wall_time_s": 228.82361012499314,
+    "ms_per_step": 11.441180506249657,
+    "err_mean": 0.03130603954195976,
+    "err_median": 0.028291836380958557,
+    "err_max": 0.07312724739313126,
+    "err_orig": 0.019917834550142288,
+    "err_mean_x3": 0.20265783369541168,
+    "err_cubic": 4.633628845214844,
+    "err_cubic_refined": 0.13759100437164307,
+    "err_family_refined": 1.058760166168213,
+    "refine_steps": 1000,
+    "refine_time_s": 2.68848508305382
   }
 }

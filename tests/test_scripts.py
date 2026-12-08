@@ -1,0 +1,77 @@
+"""Tests for the notebook runner and the LaTeX table generator."""
+import json
+import re
+import sys
+from pathlib import Path
+
+import pytest
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT / "scripts"))
+
+import make_tables  # noqa: E402
+import run_all  # noqa: E402
+
+DUMMY = '''# %%
+import json, os, pathlib
+SMOKE = os.environ.get("PBML_SMOKE") == "1"
+out = pathlib.Path(os.environ.get("PBML_RESULTS_DIR", "../results"))
+out.mkdir(parents=True, exist_ok=True)
+results = {"n_params": 7, "smoke": int(SMOKE), "rel_l2": 0.0123}
+(out / "99_dummy.json").write_text(json.dumps(results))
+for k, v in results.items():
+    print(f"RESULT {k} = {v}")
+'''
+
+
+def test_execute_notebook_writes_results_and_outputs(tmp_path):
+    nb_dir = tmp_path / "notebooks"
+    nb_dir.mkdir()
+    (nb_dir / "99_dummy.py").write_text(DUMMY)
+    res_dir = tmp_path / "results"
+    nb = run_all.execute_notebook(nb_dir / "99_dummy.py", res_dir, smoke=True)
+    data = json.loads((res_dir / "99_dummy.json").read_text())
+    assert data == {"n_params": 7, "smoke": 1, "rel_l2": 0.0123}
+    assert run_all.printed_results(nb) == {"n_params": "7", "smoke": "1", "rel_l2": "0.0123"}
+
+
+def test_merge_results_adds_meta_and_keys_by_stem(tmp_path):
+    (tmp_path / "01_a.json").write_text(json.dumps({"x": 1.0}))
+    (tmp_path / "02_b.json").write_text(json.dumps({"y": 2}))
+    merged = run_all.merge_results(tmp_path)
+    assert merged["01_a"] == {"x": 1.0}
+    assert merged["02_b"] == {"y": 2}
+    for key in ("jax", "flax", "optax", "python", "platform", "processor", "date"):
+        assert key in merged["meta"]
+    assert json.loads((tmp_path / "results.json").read_text()) == merged
+
+
+@pytest.mark.parametrize(
+    "value, kind, expected",
+    [
+        (0.02004, "pct", r"2.0\%"),
+        (0.0070, "pct", r"0.70\%"),
+        (0.4512, "pct", r"45\%"),
+        (0.00131, "sci", r"1.3\times10^{-3}"),
+        (1.4419, "fixed2", "1.44"),
+        (0.9812, "fixed2", "0.98"),
+        (2368001, "int", "2,368,001"),
+        (1153, "int", "1,153"),
+    ],
+)
+def test_format_value(value, kind, expected):
+    assert make_tables.format_value(value, kind) == expected
+
+
+def test_macro_names_are_letters_only_and_unique():
+    names = list(make_tables.MACROS)
+    assert len(names) == len(set(names))
+    for name in names:
+        assert re.fullmatch(r"\\res[A-Za-z]+", name), name
+
+
+def test_render_skips_missing_entries():
+    results = {"01_toy_supervised": {"rel_l2": 1.4419}}
+    tex = make_tables.render(results)
+    assert r"\newcommand{\resSupRelErr}{1.44}" in tex
+    assert "resInvKsq" not in tex

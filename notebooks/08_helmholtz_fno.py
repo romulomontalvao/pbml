@@ -12,7 +12,7 @@
 # ---
 
 # %% [markdown]
-# # 08 · A Fourier neural operator, and what resolution invariance means
+# # 08 · A Fourier neural operator, and what discretization invariance means
 #
 # *Companion notes, Section 7.9. Theory: Section 6.5.*
 #
@@ -24,9 +24,9 @@
 # weights can be applied to a grid of any size. It is trained on solution data,
 # like the DeepONet of notebook 06.
 #
-# **What to look for.** How accurate the FNO is on the grid it was trained on,
-# and how accurate it is on other grids. That a network *runs* on a new grid does
-# not mean it is accurate there.
+# **What to look for.** Compare the FNO's accuracy on its training grid with its
+# accuracy on other grids. That a network *runs* on a new grid does not mean it
+# is accurate there.
 
 # %%
 # Only on Google Colab: install the course dependencies. Locally, `uv sync` has already installed them.
@@ -62,8 +62,8 @@ LEGEND = {"loc": "center left", "bbox_to_anchor": (1.02, 0.5)}
 # %% [markdown]
 # ## A family of problems
 #
-# The family of notebooks 06 and 07, with the same coefficients: the three
-# operators are compared on exactly the same test functions. In practice the
+# We use the family of notebooks 06 and 07, with the same random coefficients,
+# so the three operators are compared on exactly the same test forcings. In practice the
 # solutions would come from a classical solver (Section 6.2); here they are
 # manufactured, as in notebook 04, from a six-parameter family,
 #
@@ -144,24 +144,37 @@ print("training inputs:", q_train.shape, "| outputs:", u_train.shape, f"| std of
 # The FNO has three parts (Section 6.5).
 #
 # 1. **Lifting.** At every grid point, a linear map takes the three input values
-#    $(q/q_s, x, y)$ to $d_v = 32$ channels: a field $v^{(0)}$ with 32 values per
-#    point.
+#    $(q/q_s, x, y)$, with $q_s$ the standard deviation of $q$, to $d_v = 32$
+#    channels: a field $v^{(0)}$ with 32 values per point.
 # 2. **Fourier layers.** Four layers of the form
 #
 #    $$v^{(\ell+1)} = \sigma\big(W^{(\ell)} v^{(\ell)} + \mathcal{F}^{-1}\big[R^{(\ell)} \cdot \mathcal{F}[v^{(\ell)}]\big]\big),$$
 #
-#    where $\mathcal{F}$ is the discrete Fourier transform over the grid,
-#    $R^{(\ell)}$ is a learned complex tensor that mixes the channels of the
-#    lowest 12 modes in each direction (all higher modes are discarded), and
-#    $W^{(\ell)}$ is a pointwise linear map of the channels. $\sigma$ is the GELU
+#    where $\mathcal{F}$ is the discrete Fourier transform over the grid and
+#    $W^{(\ell)}$ is a pointwise linear map of the channels, with a bias. A
+#    *mode* is one complex exponential $e^{i(k_1 x + k_2 y)}$ of the transform;
+#    mode $(k_1, k_2)$ oscillates $k_1$ times across the box in one direction
+#    and $k_2$ times in the other. $R^{(\ell)}$ holds a learned complex
+#    $32 \times 32$ matrix for each retained low mode, which mixes the channels
+#    of that mode; all higher modes are discarded. $\sigma$ is the GELU
 #    activation, a smooth relative of ReLU; the last layer has none.
 # 3. **Projection.** At every grid point, a small network (128 hidden units) maps
 #    the 32 channels to one value of $u$.
 #
-# The Fourier transform treats the field as periodic, but the solution is not
-# (it vanishes on the boundary while its derivatives do not). So the field is
-# padded with zeros, by 12.5% of the grid on each side, before the Fourier
-# layers, and the padding is cut off afterwards.
+# The Fourier transform treats the field as periodic. The lifted channels are
+# not: they contain $x$ and $y$, which are $-1$ on one edge and $+1$ on the
+# other, and a periodic copy would jump there. So the channels are padded with
+# zeros, by 12.5% of the grid on each side, before the Fourier layers, which
+# gives the layers room to produce a non-periodic output in the original square;
+# the padding is cut off afterwards.
+#
+# Which modes are kept? For a real field, the modes with $k_2 < 0$ are complex
+# conjugates of those with $k_2 > 0$, so `rfft2` stores only $k_2 \ge 0$. Along
+# the first axis both signs are needed. The layer therefore keeps
+# $k_1 \in \{-12, \dots, 11\}$ and $k_2 \in \{0, \dots, 11\}$, with one weight
+# block for each sign of $k_1$. The padded $32 \times 32$ grid has 40 points
+# per direction, enough for these modes; a padded $16 \times 16$ grid has only
+# 20 and cannot hold them. Twelve modes is a choice of cost against accuracy.
 
 # %%
 class SpectralConv2d(nn.Module):
@@ -225,12 +238,14 @@ print("trainable parameters:", n_params)
 # About 2.4 million parameters, almost fifty times the DeepONet. Nearly all of
 # them are in the tensors $R^{(\ell)}$: $4 \text{ layers} \times 2 \text{ blocks}
 # \times 12 \times 12 \text{ modes} \times 32 \times 32 \text{ channels} \times 2$
-# (real and imaginary parts) $= 2{,}359{,}296$.
+# (real and imaginary parts) $= 2{,}359{,}296$. The pointwise layers add the
+# remaining 8,705.
 #
 # ## Training
 #
 # Each step takes 20 training pairs and minimizes the mean relative $L^2$ error
-# on the grid. A relative error weighs every function equally, whatever its size.
+# on the grid, the measure we report. Unlike the mean squared error of
+# notebook 06, a relative error weighs every function equally, whatever its size.
 
 # %%
 def rel_l2(u_pred, u):
@@ -273,14 +288,14 @@ print(f"{NUM_STEPS} steps in {wall_time:.0f} s; mean test error {log['error'][-1
 
 fig, ax = plt.subplots(figsize=(6, 2.8))
 ax.semilogy(log["step"], log["loss"], label="training loss\n(batch of 20)")
-ax.semilogy(log["step"], log["error"], label="mean relative $L^2$ error,\n200 test functions")
+ax.semilogy(log["step"], log["error"], label="mean relative $L^2$ error,\n200 test forcings")
 ax.set_xlabel("training step")
 ax.legend(**LEGEND)
 plt.show()
 
 # %% [markdown]
 # The loss *is* a relative error here, so the two curves measure the same thing,
-# on training and on test functions. They stay close: the network is not
+# on training pairs and on test forcings. They stay close: the network is not
 # overfitting.
 #
 # ## Results on the training grid
@@ -290,7 +305,7 @@ errors = np.asarray(test_error(state.params))
 u_orig_pred = predict(state.params, q_orig[None], RES)[0]
 err_orig = float(rel_l2(u_orig_pred[None], u_orig[None])[0])
 print(f"problem of notebook 04: relative L2 error {err_orig:.2e}")
-print(f"200 test functions: mean error {errors.mean():.2e}, median {np.median(errors):.2e}, max {errors.max():.2e}")
+print(f"200 test forcings: mean error {errors.mean():.2e}, median {np.median(errors):.2e}, max {errors.max():.2e}")
 
 g = jnp.linspace(-1.0, 1.0, RES)
 fig, axs = plt.subplots(1, 3, figsize=(11, 3.4), sharey=True)
@@ -309,18 +324,21 @@ axs[0].set_ylabel("$y$")
 plt.show()
 
 # %% [markdown]
-# On the grid it was trained on, the FNO is the most accurate of the three
-# operators: about 0.7% mean error, compared with 2.2% for the DeepONet of
-# notebook 06. The comparison is not controlled, though: the FNO has almost fifty
-# times as many parameters, and the networks differ in loss and training budget
-# (notes, Table 7.3).
+# On its training grid the FNO has the smallest error of the three operators:
+# well under 1%, compared with 2.2% for the DeepONet of notebook 06. Two caveats.
+# The DeepONet's error is measured on a $101 \times 101$ grid, and the FNO's on
+# its $32 \times 32$ grid; below we will see what happens when the FNO is asked
+# for the $101 \times 101$ grid. And the comparison is not controlled: the FNO
+# has almost fifty times as many parameters, sees the forcing at 1,024 points
+# instead of 256, and is trained directly on the measure we report.
 #
 # ## Other grids
 #
 # The weights $R^{(\ell)}$ multiply Fourier modes, so the same trained network
 # accepts a grid of any size: this is the *discretization invariance* of
-# Section 6.5. Let us feed it the test functions on coarser and finer grids,
-# without retraining.
+# Section 6.5. It means that the network *accepts* any grid, not that it gives
+# the same answer on every grid. Let us feed it the test forcings on coarser
+# and finer grids, without retraining.
 
 # %%
 resolutions = [16, 32, 64, 101, 128]
@@ -342,18 +360,26 @@ plt.show()
 
 # %% [markdown]
 # The network runs on every grid, but it is accurate only on the one it was
-# trained on. On finer grids the error is several times larger; on the
-# $16 \times 16$ grid, which cannot even hold the 12 modes the layers were
-# trained with, the prediction is useless. Discretization invariance is a
-# property of the architecture, not a guarantee of accuracy (Section 6.5). One
-# cause discussed in the literature is *aliasing*: the pointwise activations
-# create frequencies that a $32 \times 32$ grid cannot represent, they fold onto
-# the retained modes, and the trained weights come to depend on that folding,
-# which is different on another grid (Bartolucci et al., 2023).
+# trained on. On the finer grids the error is eight to eleven times larger. On
+# the $16 \times 16$ grid, which cannot hold the 12 modes the layers were trained
+# with, the prediction is useless. Discretization invariance is a property of the
+# architecture, not a guarantee of accuracy (Section 6.5).
+#
+# Why does a finer grid hurt? A finer grid shows the network details of the input
+# that the $32 \times 32$ grid never showed it, and the trained weights were never
+# asked to handle them. Two candidates are discussed in the literature. The
+# padded channels jump at the edge of the box, and the Fourier coefficients of a
+# field with a jump depend on the grid. And the activations create frequencies
+# that a coarse grid cannot represent, which fold onto lower ones (*aliasing*:
+# on $N$ points, frequency $N - k$ looks exactly like frequency $k$), differently
+# on each grid (Bartolucci et al., 2023). We have not isolated the cause here:
+# fewer modes, or padding before the lifting, leave the finer grids about where
+# they are.
 #
 # ## Outside the training family
 #
-# The same tests as in notebooks 06 and 07, on the training grid.
+# The same tests as in notebooks 06 and 07, on the training grid: coefficients
+# three times larger, and the forcing of $u = x^3 \sin(\pi x)\sin(\pi y)$.
 
 # %%
 q_x3, u_x3 = make_dataset(3.0 * c_test, RES)
@@ -366,22 +392,29 @@ print(f"coefficients x 3: mean error {errors_x3.mean():.0%}")
 print(f"cubic forcing (outside the family): error {err_cubic:.0%}")
 
 # %% [markdown]
-# The FNO does much better here than the DeepONets of notebooks 06 and 07, which
-# had errors of 16–20% and over 300% on these two tests. Its structure suits this
-# operator. On a periodic domain, the solution of $\Delta u + u = q$ is obtained
-# by dividing each Fourier mode of $q$ by $1 - |\boldsymbol{\kappa}|^2$, where
-# $\boldsymbol{\kappa}$ is the wavevector of the mode: the true operator acts mode
-# by mode, as the Fourier layers do. A
-# forcing of a new shape is still made of the same low modes, so the FNO
-# transfers part of what it learned. It is not exact, though: its activations
-# are nonlinear, so tripling the input does not exactly triple the output, and
-# the cubic forcing still has a large error.
+# With coefficients three times larger, the FNO's error grows about sevenfold, as
+# the DeepONet's did (from 2.2% to 16%): its activations are nonlinear, so
+# tripling the input does not triple the output. On the cubic forcing the FNO
+# does much better than the DeepONets, whose errors exceeded 300%, although its
+# error is still large. We have not isolated why. Its input is the whole field
+# on 1,024 points rather than 256 sensor values, and its layers act on whole
+# fields. The true operator does not act mode by mode in the Fourier basis of the
+# padded box: for this Dirichlet problem it is diagonal in the sine basis
+# $\sin\big(m\pi(x+1)/2\big)\sin\big(n\pi(y+1)/2\big)$, with eigenvalues
+# $1 - (\pi/2)^2(m^2 + n^2)$, which one Fourier layer cannot represent.
 #
 # **What to take away.** An FNO maps a field on a grid to a field on the same
-# grid, through layers that act on Fourier modes. It was the most accurate of the
-# three operators on its training grid, and the least fragile outside the
-# training family. Its weights can be applied on any grid, but its accuracy there
-# has to be checked, and here it does not carry over.
+# grid, through layers that act on Fourier modes. On its training grid it is the
+# most accurate of the three operators here. Its weights can be applied to any
+# grid, but its accuracy must be checked on each one, and here it does not carry
+# over.
+#
+# **Operator learning, in three notebooks.** The DeepONet learned the operator
+# from 1,000 solutions. The physics-informed DeepONet learned it from the
+# equation alone, at a higher cost per step. The FNO was the most accurate on its
+# training grid, but tied to it. None of them extrapolates reliably outside its
+# training family. Table 7.3 of the notes collects the numbers; a fair comparison
+# is a good closing exercise.
 #
 # ## Try this
 #
@@ -390,7 +423,9 @@ print(f"cubic forcing (outside the family): error {err_cubic:.0%}")
 # 2. Reduce the number of modes from 12 to 8 or 6. How do the parameter count,
 #    the training-grid error and the resolution study change? Which grid
 #    benefits, and why?
-# 3. Add a PDE residual, computed with finite differences on the grid, to the
+# 3. Pad the input fields before the lifting, continuing the coordinates into the
+#    padding, and repeat the resolution study.
+# 4. Add a PDE residual, computed with finite differences on the grid, to the
 #    loss: this is the PINO loss of Section 6.6. Evaluate it on grids finer than
 #    the training data.
 

@@ -1,0 +1,27 @@
+{
+  "meta": {
+    "date": "2026-12-08",
+    "platform": "macOS-27.2.1-arm64-arm-64bit",
+    "processor": "Apple M5 Pro",
+    "python": "3.12.16",
+    "jax": "0.12.1",
+    "flax": "0.12.12",
+    "optax": "0.2.9",
+    "jax_backend": "cpu"
+  },
+  "00_jax_primer": {
+    "n_params": 1153,
+    "final_loss": 6.27792076102196e-08,
+    "final_loss_gd": 0.001677770516835153,
+    "num_steps": 5000
+  },
+  "01_toy_supervised": {
+    "n_params": 1153,
+    "num_steps": 20000,
+    "wall_time_s": 0.6306314159883186,
+    "final_loss": 2.808546728516603e-10,
+    "rel_l2": 1.4406193494796753,
+    "rel_l2_spacing04": 0.8149576187133789,
+    "rel_l2_spacing01": 0.013055234216153622
+  }
+}

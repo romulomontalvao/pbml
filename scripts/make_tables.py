@@ -19,7 +19,8 @@ ROOT = Path(__file__).resolve().parents[1]
 MACROS: dict[str, tuple[str, str, str]] = {
     r"\resSupRelErr": ("01_toy_supervised", "rel_l2", "fixed2"),
     r"\resSupFinalLoss": ("01_toy_supervised", "final_loss", "sci"),
-    r"\resSupRelErrDense": ("01_toy_supervised", "rel_l2_spacing04", "sci"),
+    r"\resSupRelErrHalf": ("01_toy_supervised", "rel_l2_spacing04", "fixed2"),
+    r"\resSupRelErrTenth": ("01_toy_supervised", "rel_l2_spacing01", "sci"),
     r"\resPIRelErr": ("02_toy_physics_informed", "rel_l2", "sci"),
     r"\resPIInitData": ("02_toy_physics_informed", "init_data_loss", "fixed2"),
     r"\resPIInitPDE": ("02_toy_physics_informed", "init_pde_loss", "fixed2"),

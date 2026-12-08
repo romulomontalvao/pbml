@@ -165,11 +165,11 @@ def helmholtz_inverse(W, k2_true=1.0):
     ax.set_xlabel("training step")
     ax.set_ylabel("$k^2$")
     ax.set_title("(b) estimate of $k^2$")
-    ax.legend(loc="upper right")
     e = np.abs(up - ut)
     im = error_field(axs[2], x, y, e, float(e.max()), r"(c) $|u_\theta - u|$")
     sci_colorbar(fig, im, axs[2])
     axs[2].set_xlabel("$x$")
+    shared_legend(fig, axs, 2)
     return fig
 
 
@@ -210,12 +210,11 @@ def operator_errors(W):
     ax.set_xlabel(r"relative $L^2$ error")
     ax.set_ylabel("test forcings")
     ax.set_title("(a) errors on the 200 test forcings")
-    ax.legend(loc="upper left")
     ax = axs[1]
     f = load("08_helmholtz_fno")
     r = f["resolutions"]
-    ax.loglog(r, f["res_mean"], "o-", ms=3, color=OPERATORS["FNO"], label="mean")
-    ax.loglog(r, f["res_max"], "s--", ms=3, color=OPERATORS["FNO"], alpha=0.6, label="maximum")
+    ax.loglog(r, f["res_mean"], "o-", ms=3, color=OPERATORS["FNO"], label="FNO, mean")
+    ax.loglog(r, f["res_max"], "s--", ms=3, color=OPERATORS["FNO"], alpha=0.6, label="FNO, maximum")
     ax.axvline(32, color=COLORS["exact"], lw=0.6, ls=":")
     ax.set_xticks(r)
     ax.set_xticklabels([str(int(v)) for v in r])
@@ -223,7 +222,7 @@ def operator_errors(W):
     ax.set_xlabel("grid points per direction (dotted: training grid)")
     ax.set_ylabel(r"relative $L^2$ error")
     ax.set_title("(b) FNO on other grids")
-    ax.legend(loc="upper right")
+    shared_legend(fig, axs, 5)
     return fig
 
 

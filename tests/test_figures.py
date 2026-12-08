@@ -50,3 +50,14 @@ def test_tick_labels_do_not_overlap(figures):
                          if t.get_visible() and t.get_text()]
                 overlaps = sum(1 for k, a in enumerate(boxes) for b in boxes[k + 1:] if a.overlaps(b))
                 assert overlaps == 0, f"{name}, axes {i}, {axis.axis_name} axis: {overlaps} overlapping labels"
+
+
+def test_legends_sit_outside_every_axes(figures):
+    _, made = figures
+    for name, fig in made.items():
+        renderer = fig.canvas.get_renderer()
+        legends = list(fig.legends) + [ax.get_legend() for ax in fig.axes if ax.get_legend() is not None]
+        for legend in legends:
+            box = legend.get_window_extent(renderer)
+            for i, ax in enumerate(fig.axes):
+                assert not box.overlaps(ax.get_window_extent(renderer)), f"{name}: a legend overlaps axes {i}"

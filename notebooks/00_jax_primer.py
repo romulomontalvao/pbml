@@ -64,6 +64,7 @@ from flax.training.train_state import TrainState
 from jax import grad, jit, random, vmap
 
 plt.style.use(["science", "no-latex"])
+plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
 SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
 print("JAX", jax.__version__, "running on", jax.default_backend())
 
@@ -154,7 +155,7 @@ ax.loglog(hs, fd_error, "o-", ms=3, label="central finite difference")
 ax.axhline(max(ad_error, 1e-9), color="C1", label="automatic differentiation")
 ax.set_xlabel("step $h$")
 ax.set_ylabel(r"error in $f''(0.5)$")
-ax.legend()
+ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]
@@ -207,7 +208,7 @@ ax.plot(xs, f(xs), label=r"$\tanh x$")
 ax.plot(xs, vmap(df)(xs), label="first derivative")
 ax.plot(xs, d2f_vmap, label="second derivative")
 ax.set_xlabel("$x$")
-ax.legend()
+ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]
@@ -477,16 +478,15 @@ print(f"mean |u'' + u| over the training points: {jnp.mean(jnp.abs(residual)):.2
 x_plot = jnp.linspace(-jnp.pi, jnp.pi, 400)
 u_plot = vmap(state.apply_fn, in_axes=(None, 0))(state.params, x_plot)
 
-fig, axs = plt.subplots(1, 2, figsize=(9, 3))
+fig, axs = plt.subplots(2, 1, figsize=(6, 4.5))
 axs[0].plot(x_plot, jnp.sin(x_plot), label=r"$\sin x$")
 axs[0].plot(x_plot, u_plot, "--", label="network")
 axs[0].plot(x_train, u_train, "o", ms=3, label="training samples")
 axs[0].set_xlabel("$x$")
-axs[0].legend()
+axs[0].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 axs[1].semilogy(loss_log)
 axs[1].set_xlabel("training step")
 axs[1].set_ylabel("loss")
-plt.tight_layout()
 plt.show()
 
 # %% [markdown]

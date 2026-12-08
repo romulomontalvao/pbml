@@ -58,6 +58,7 @@ from flax.training.train_state import TrainState
 from jax import grad, jit, random, value_and_grad, vmap
 
 plt.style.use(["science", "no-latex"])
+plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
 SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
 NUM_STEPS = 50 if SMOKE else 20_000
 
@@ -89,7 +90,7 @@ ax.plot(x_meas, u_meas, "o", color="C3", label="measurements")
 ax.plot(x_col, np.full_like(x_col, -1.25), "|", color="C2", label="collocation points")
 ax.set_xlabel("$x$")
 ax.set_ylim(-1.4, 1.4)
-ax.legend(loc="upper right", ncols=3)
+ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]
@@ -250,18 +251,17 @@ print(f"relative L2 error on [0, 6]: {log['error'][-1]:.2e}")
 # %%
 u_pred = vmap(model.apply, in_axes=(None, 0))(state.params, x)
 
-fig, axs = plt.subplots(1, 2, figsize=(9, 2.8))
+fig, axs = plt.subplots(2, 1, figsize=(6, 5))
 axs[0].plot(x, u_true, label="true $u(x)$")
 axs[0].plot(x, u_pred, "--", label="PINN")
 axs[0].plot(x_meas, u_meas, "o", color="C3", ms=3, label="measurements")
 axs[0].set_xlabel("$x$")
-axs[0].legend(loc="upper right", ncols=3)
+axs[0].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 axs[1].semilogy(log["step"], log["data"], label=r"data loss $\mathcal{J}_d$")
 axs[1].semilogy(log["step"], log["res"], label=r"residual loss $\mathcal{J}_r$")
 axs[1].semilogy(log["step"], log["error"], label="relative $L^2$ error")
 axs[1].set_xlabel("training step")
-axs[1].legend()
-plt.tight_layout()
+axs[1].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]

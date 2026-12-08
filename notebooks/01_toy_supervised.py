@@ -61,6 +61,7 @@ from jax import jit, random, value_and_grad, vmap
 from scipy.interpolate import CubicSpline
 
 plt.style.use(["science", "no-latex"])
+plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
 SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
 NUM_STEPS = 50 if SMOKE else 20_000
 
@@ -89,7 +90,7 @@ fig, ax = plt.subplots(figsize=(6, 2.5))
 ax.plot(x, u_true, label="true $u(x)$")
 ax.plot(x_meas, u_meas, "o", color="C3", label="measurements")
 ax.set_xlabel("$x$")
-ax.legend(loc="upper right", ncols=2)
+ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]
@@ -207,7 +208,7 @@ fig, ax = plt.subplots(figsize=(6, 2.5))
 ax.semilogy(log["step"], log["loss"], label="loss (misfit at measurements)")
 ax.semilogy(log["step"], log["error"], label="relative $L^2$ error on $[0, 6]$")
 ax.set_xlabel("training step")
-ax.legend()
+ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]
@@ -233,7 +234,7 @@ ax.plot(x, u_alias, ":", color="gray", label=r"alias $-\sin(1.854x)$")
 ax.plot(x, u_pred, "--", label="network")
 ax.plot(x_meas, u_meas, "o", color="C3", label="measurements")
 ax.set_xlabel("$x$")
-ax.legend(loc="lower left", ncols=4)
+ax.legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]
@@ -277,7 +278,7 @@ for h in spacings:
           f"(range {np.min(errors):.3f} to {np.max(errors):.3f}), cubic spline {spline_err:.3f}")
 
 # %%
-fig, axs = plt.subplots(1, 2, figsize=(9, 2.8))
+fig, axs = plt.subplots(2, 1, figsize=(6, 5))
 med, lo, hi = (np.array(sweep[k]) for k in ("median", "min", "max"))
 axs[0].errorbar(spacings, med, yerr=[med - lo, hi - med], fmt="o-", capsize=2, label="network (median, range)")
 axs[0].semilogy(spacings, sweep["spline"], "s--", label="cubic spline")
@@ -286,13 +287,12 @@ axs[0].set_yscale("log")
 axs[0].set_xlabel("measurement spacing $h$")
 axs[0].set_ylabel("relative $L^2$ error")
 axs[0].invert_xaxis()
-axs[0].legend(fontsize=7)
+axs[0].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 axs[1].plot(x, u_true, color="k", lw=0.8, label="true $u(x)$")
 for h in (0.4, 0.1):
     axs[1].plot(x, sweep_pred[h], "--", label=f"network, $h$ = {h}")
 axs[1].set_xlabel("$x$")
-axs[1].legend(loc="lower left", ncols=3, fontsize=7)
-plt.tight_layout()
+axs[1].legend(loc="center left", bbox_to_anchor=(1.02, 0.5))
 plt.show()
 
 # %% [markdown]

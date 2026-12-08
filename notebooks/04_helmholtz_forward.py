@@ -62,8 +62,8 @@ from jax import grad, jit, random, value_and_grad, vmap
 
 plt.style.use(["science", "no-latex"])
 plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
-SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
-NUM_STEPS = 50 if SMOKE else 20_000
+QUICK = os.environ.get("PBML_QUICK") == "1"  # short runs for the automatic tests
+NUM_STEPS = 50 if QUICK else 20_000
 
 # %% [markdown]
 # ## The problem: a manufactured solution
@@ -303,7 +303,7 @@ print(f"{NUM_STEPS} steps in {wall_time:.0f} s; relative L2 error {log['error'][
 
 # %%
 seed_errors = [log["error"][-1]]
-for key in random.split(random.PRNGKey(0), 0 if SMOKE else 2):
+for key in random.split(random.PRNGKey(0), 0 if QUICK else 2):
     seed_errors.append(train(key, NUM_STEPS, log_every=NUM_STEPS)[1]["error"][-1])
 print("final errors over initializations: " + ", ".join(f"{e:.2e}" for e in seed_errors))
 

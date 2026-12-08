@@ -65,7 +65,7 @@ from jax import grad, jit, random, vmap
 
 plt.style.use(["science", "no-latex"])
 plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
-SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
+QUICK = os.environ.get("PBML_QUICK") == "1"  # short runs for the automatic tests
 print("JAX", jax.__version__, "running on", jax.default_backend())
 
 # %% [markdown]
@@ -371,7 +371,7 @@ def gd_step(params, x, u, lr=0.05):
 
 x_train = jnp.linspace(-jnp.pi, jnp.pi, 32)
 u_train = jnp.sin(x_train)
-num_steps = 50 if SMOKE else 5000
+num_steps = 50 if QUICK else 5000
 params_gd = params
 for step in range(num_steps):
     params_gd = gd_step(params_gd, x_train, u_train)

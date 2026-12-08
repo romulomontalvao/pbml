@@ -62,8 +62,8 @@ from scipy.interpolate import CubicSpline
 
 plt.style.use(["science", "no-latex"])
 plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
-SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
-NUM_STEPS = 50 if SMOKE else 20_000
+QUICK = os.environ.get("PBML_QUICK") == "1"  # short runs for the automatic tests
+NUM_STEPS = 50 if QUICK else 20_000
 
 # %% [markdown]
 # ## The problem
@@ -256,7 +256,7 @@ plt.show()
 
 # %%
 spacings = [0.75, 0.6, 0.5, 0.4, 0.3, 0.2, 0.1]
-n_seeds = 2 if SMOKE else 5
+n_seeds = 2 if QUICK else 5
 seed_keys = random.split(random.PRNGKey(0), n_seeds)
 sweep = {"median": [], "min": [], "max": [], "spline": []}
 sweep_pred = {}

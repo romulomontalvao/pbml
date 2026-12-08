@@ -1,4 +1,4 @@
-"""Smoke-run every course notebook (short training) and check its parameter count."""
+"""Quick run of every course notebook (short training) and check its parameter count."""
 import json
 import sys
 from pathlib import Path
@@ -29,8 +29,8 @@ def test_notebooks_exist():
 
 
 @pytest.mark.parametrize("path", NOTEBOOKS, ids=lambda p: p.stem)
-def test_notebook_smoke(path, tmp_path):
-    nb = run_all.execute_notebook(path, tmp_path, smoke=True)
+def test_notebook_quick_run(path, tmp_path):
+    nb = run_all.execute_notebook(path, tmp_path, quick=True)
     data = json.loads((tmp_path / f"{path.stem}.json").read_text())
     if path.stem in EXPECTED_PARAMS:
         assert data["n_params"] == EXPECTED_PARAMS[path.stem]

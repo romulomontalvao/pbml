@@ -14,10 +14,10 @@ import run_all  # noqa: E402
 
 DUMMY = '''# %%
 import json, os, pathlib
-SMOKE = os.environ.get("PBML_SMOKE") == "1"
+QUICK = os.environ.get("PBML_QUICK") == "1"
 out = pathlib.Path(os.environ.get("PBML_RESULTS_DIR", "../results"))
 out.mkdir(parents=True, exist_ok=True)
-results = {"n_params": 7, "smoke": int(SMOKE), "rel_l2": 0.0123}
+results = {"n_params": 7, "quick": int(QUICK), "rel_l2": 0.0123}
 (out / "99_dummy.json").write_text(json.dumps(results))
 for k, v in results.items():
     print(f"RESULT {k} = {v}")
@@ -29,10 +29,10 @@ def test_execute_notebook_writes_results_and_outputs(tmp_path):
     nb_dir.mkdir()
     (nb_dir / "99_dummy.py").write_text(DUMMY)
     res_dir = tmp_path / "results"
-    nb = run_all.execute_notebook(nb_dir / "99_dummy.py", res_dir, smoke=True)
+    nb = run_all.execute_notebook(nb_dir / "99_dummy.py", res_dir, quick=True)
     data = json.loads((res_dir / "99_dummy.json").read_text())
-    assert data == {"n_params": 7, "smoke": 1, "rel_l2": 0.0123}
-    assert run_all.printed_results(nb) == {"n_params": "7", "smoke": "1", "rel_l2": "0.0123"}
+    assert data == {"n_params": 7, "quick": 1, "rel_l2": 0.0123}
+    assert run_all.printed_results(nb) == {"n_params": "7", "quick": "1", "rel_l2": "0.0123"}
 
 
 def test_merge_results_adds_meta_and_keys_by_stem(tmp_path):
@@ -91,3 +91,15 @@ def test_macro_table_has_no_duplicate_keys():
             assert len(keys) == len(set(keys)), sorted({k for k in keys if keys.count(k) > 1})
             return
     raise AssertionError("MACROS not found")
+
+
+def test_sources_have_no_control_characters():
+    """A stray backslash escape (e.g. '\\a' in '\\approx') leaves invisible control characters behind."""
+    import pathlib
+    import re
+
+    root = pathlib.Path(__file__).parents[1]
+    bad = re.compile(r"[\x00-\x08\x0b\x0c\x0e-\x1f\x7f]")
+    files = sorted(root.glob("notebooks/*.py")) + sorted(root.glob("notebooks/*.ipynb"))
+    hits = [f"{f.name}:{i}" for f in files for i, line in enumerate(f.read_text().splitlines(), 1) if bad.search(line)]
+    assert not hits, hits

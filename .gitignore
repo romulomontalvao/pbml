@@ -42,5 +42,3 @@ results/*.npz
 results/*.json
 !results/results.json
 
-# Agent scratch
-.superpowers/

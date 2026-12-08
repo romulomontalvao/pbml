@@ -63,8 +63,8 @@ from jax import grad, jit, random, value_and_grad, vmap
 
 plt.style.use(["science", "no-latex"])
 plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
-SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
-NUM_STEPS = 50 if SMOKE else 20_000
+QUICK = os.environ.get("PBML_QUICK") == "1"  # short runs for the automatic tests
+NUM_STEPS = 50 if QUICK else 20_000
 
 # %% [markdown]
 # ## The problem
@@ -293,7 +293,7 @@ plt.show()
 
 # %%
 scales = [1.0, 2.0, 5.0, 10.0, 20.0, 50.0, 100.0]
-scale_seeds = random.split(random.PRNGKey(0), 1 if SMOKE else 3)
+scale_seeds = random.split(random.PRNGKey(0), 1 if QUICK else 3)
 scale_errors = []
 for scale in scales:
     m = Mlp(num_layers=2, layer_size=32, lb=[0.0], ub=[6.0], fourier_scale=scale)

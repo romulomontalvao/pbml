@@ -60,8 +60,8 @@ from jax import grad, jit, random, value_and_grad, vmap
 
 plt.style.use(["science", "no-latex"])
 plt.rcParams.update({"figure.dpi": 150, "figure.constrained_layout.use": True})  # larger inline figures
-SMOKE = os.environ.get("PBML_SMOKE") == "1"  # short runs for the automatic tests
-NUM_STEPS = 50 if SMOKE else 40_000
+QUICK = os.environ.get("PBML_QUICK") == "1"  # short runs for the automatic tests
+NUM_STEPS = 50 if QUICK else 40_000
 LEGEND = {"loc": "center left", "bbox_to_anchor": (1.02, 0.5)}
 
 # %% [markdown]
@@ -325,7 +325,7 @@ print(f"exact boundary:   k^2 = {log['k2'][-1]:.4f}, relative L2 error of u {log
 # biased. An error in the forward model becomes an error in the inferred
 # parameter. That is why the inverse problem deserves the more accurate
 # formulation. (With 120,000 steps the penalty version also reaches
-# $k^2 pprox 0.99$, at three times the cost.)
+# $k^2 \approx 0.99$, at three times the cost.)
 #
 # ## Which sensors?
 #

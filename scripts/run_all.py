@@ -7,7 +7,7 @@ into results/results.json together with the hardware and library versions.
 
     uv run python scripts/run_all.py                 # all notebooks, full training
     uv run python scripts/run_all.py --only 05_helmholtz_inverse
-    uv run python scripts/run_all.py --smoke         # short runs, nothing saved
+    uv run python scripts/run_all.py --quick         # short runs, nothing saved
 """
 from __future__ import annotations
 
@@ -32,14 +32,14 @@ RESULTS_DIR = ROOT / "results"
 RESULT_LINE = re.compile(r"^RESULT (\w+) = (\S+)\s*$", re.M)
 
 
-def execute_notebook(py_path: Path, results_dir: Path, smoke: bool) -> nbformat.NotebookNode:
+def execute_notebook(py_path: Path, results_dir: Path, quick: bool) -> nbformat.NotebookNode:
     """Run one jupytext script as a notebook; it writes results_dir/<stem>.json."""
     results_dir = Path(results_dir)
     results_dir.mkdir(parents=True, exist_ok=True)
     nb = jupytext.read(py_path)
     nb.metadata["kernelspec"] = {"name": "python3", "display_name": "Python 3", "language": "python"}
-    env_backup = {k: os.environ.get(k) for k in ("PBML_SMOKE", "PBML_RESULTS_DIR", "MPLBACKEND")}
-    os.environ["PBML_SMOKE"] = "1" if smoke else "0"
+    env_backup = {k: os.environ.get(k) for k in ("PBML_QUICK", "PBML_RESULTS_DIR", "MPLBACKEND")}
+    os.environ["PBML_QUICK"] = "1" if quick else "0"
     os.environ["PBML_RESULTS_DIR"] = str(results_dir.resolve())
     os.environ["MPLBACKEND"] = "module://matplotlib_inline.backend_inline"
     try:
@@ -109,7 +109,7 @@ def merge_results(results_dir: Path) -> dict:
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
     parser.add_argument("--only", nargs="+", metavar="STEM", help="notebook stems to run")
-    parser.add_argument("--smoke", action="store_true", help="short runs into a temporary folder")
+    parser.add_argument("--quick", action="store_true", help="short runs into a temporary folder")
     args = parser.parse_args()
 
     paths = sorted(NOTEBOOK_DIR.glob("[0-9][0-9]_*.py"))
@@ -119,15 +119,15 @@ def main() -> None:
         if missing:
             parser.error(f"unknown notebooks: {sorted(missing)}")
 
-    results_dir = Path(tempfile.mkdtemp()) if args.smoke else RESULTS_DIR
+    results_dir = Path(tempfile.mkdtemp()) if args.quick else RESULTS_DIR
     for path in paths:
         t0 = time.perf_counter()
         print(f"running {path.stem} ...", flush=True)
-        nb = execute_notebook(path, results_dir, smoke=args.smoke)
-        if not args.smoke:
+        nb = execute_notebook(path, results_dir, quick=args.quick)
+        if not args.quick:
             nbformat.write(nb, path.with_suffix(".ipynb"))
         print(f"  done in {time.perf_counter() - t0:.0f} s", flush=True)
-    if not args.smoke:
+    if not args.quick:
         merge_results(results_dir)
         print(f"wrote {results_dir / 'results.json'}")
 

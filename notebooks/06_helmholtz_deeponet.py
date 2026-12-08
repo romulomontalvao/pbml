@@ -18,18 +18,19 @@
 #
 # **What changes from notebook 05.** Notebooks 04 and 05 trained one network for
 # *one* forcing $q$: a new forcing meant a new training run. Now we learn the
-# **solution operator** $\mathcal{G}: q \mapsto u$ of
+# **solution operator** $\mathcal{G}: q \mapsto u$ of the equation of notebook 04,
 #
-# $$\Delta u + u = q \quad \text{in } [-1, 1]^2, \qquad u = 0 \quad \text{on the boundary},$$
+# $$\Delta u + k^2 u = q \quad \text{in } \Omega = [-1, 1]^2, \qquad u = 0 \quad \text{on } \partial\Omega, \qquad k^2 = 1,$$
 #
-# from examples. After training, the solution for a new forcing costs a single
-# forward pass. The input of the network is now a *function* (the forcing,
-# sampled at fixed sensors), and so is its output (the solution, which can be
-# evaluated at any point).
+# from examples. An operator is a map whose input and output are both functions:
+# here it takes a forcing and returns the solution. After training, the solution
+# for a new forcing costs a single forward pass. The input of the operator is the
+# forcing, sampled at fixed sensors; its output is the solution, which can be
+# evaluated at any point.
 #
-# **What to look for.** How accurate the learned operator is on forcings it has
-# never seen, including the problem of notebook 04; how fast a prediction is;
-# and what happens on forcings unlike those in the training set.
+# **What to look for.** Watch how accurate the learned operator is on forcings it
+# has never seen, including the problem of notebook 04, how fast a prediction
+# is, and what happens on forcings unlike those in the training set.
 
 # %%
 # Only on Google Colab: install the course dependencies. Locally, `uv sync` has already installed them.
@@ -75,6 +76,10 @@ LEGEND = {"loc": "center left", "bbox_to_anchor": (1.02, 0.5)}
 # with the coefficients $c$ drawn from a standard normal distribution. Every
 # member vanishes on the boundary, and the problem of notebooks 04 and 05 is the
 # member $c = (0, 1, 1, 0, 0, 0)$.
+#
+# Keep in mind what kind of family this is: $u_c$ and $q_c$ depend *linearly* on
+# the six numbers $c$, so all the forcings lie in a six-dimensional linear space.
+# We will see below what that implies.
 
 # %%
 def poly_basis(x, y):
@@ -104,8 +109,11 @@ ys = jnp.linspace(-1.0, 1.0, 101)
 # %% [markdown]
 # The dataset: 1,000 training and 200 test functions. The input of the operator
 # is the forcing read by **sensors** on a fixed $16 \times 16$ grid: 256 numbers
-# per function (Section 6.3). Notebooks 07 and 08 use the same coefficients, so
-# the three operators are compared on exactly the same test functions.
+# per function (Section 6.3). Unlike the sensors of notebook 05, these read the
+# input $q$, not the solution. A network needs an input vector of the same length,
+# with the same meaning, for every function, so the sensors sit at the same
+# places every time. Notebooks 07 and 08 use the same coefficients, so the three
+# operators are compared on exactly the same test functions.
 
 # %%
 N_TRAIN, N_TEST = 1000, 200
@@ -127,7 +135,7 @@ def q_at_sensors(c):
 q_train = vmap(q_at_sensors)(c_train)  # (1000, 256)
 q_test = vmap(q_at_sensors)(c_test)  # (200, 256)
 q_orig = q_at_sensors(C_ORIG)
-Q_SCALE = float(q_train.std())  # used to normalize the branch input
+Q_SCALE = float(q_train.std())  # divides the branch input, so that the tanh units start unsaturated
 print("training inputs:", q_train.shape, "| test inputs:", q_test.shape, f"| std of q: {Q_SCALE:.1f}")
 
 fig, axs = plt.subplots(2, 3, figsize=(8, 5.2), sharex=True, sharey=True)
@@ -161,7 +169,11 @@ plt.show()
 #
 # One way to read it: the trunk learns 64 basis functions on the square, and the
 # branch learns, for each forcing, the coefficients of the solution in that
-# basis. Both have 4 hidden layers of 64 neurons.
+# basis; $b_0$ is a constant offset. Both subnetworks have 4 hidden layers of 64
+# neurons. The last layer of the trunk keeps its $\tanh$, so the basis functions
+# are bounded; the branch output is left linear, so the coefficients can take any
+# size. Nothing enforces $u = 0$ on the boundary: the network learns it from the
+# data, only approximately.
 
 # %%
 class DeepONet(nn.Module):
@@ -196,10 +208,12 @@ print("trainable parameters:", n_params)
 # %% [markdown]
 # ## Training
 #
-# Each step takes 64 functions of the training set and, for each, the exact
-# solution at 256 random points, and minimizes the mean squared error
+# Each step draws 64 training functions, evaluates the exact solution of each at
+# 256 random points, and takes an Adam step on the mean squared error
 # (Section 6.3). There is no PDE residual: this network learns from data only.
-# The learning rate decays by a factor of 0.8 every 2,000 steps.
+# The learning rate decays by a factor of 0.8 every 2,000 steps, to about
+# $10^{-4}$ at the end: a schedule that, unlike the one notebook 04 replaced,
+# does decay. All numbers below come from a single training run.
 
 # %%
 BATCH_F, BATCH_P = 64, 256
@@ -215,7 +229,8 @@ def sample_batch(key):
     return {"q": q_train[idx], "x": x, "y": y, "u": u}
 
 
-# for each function of the batch (outer vmap), for each of its points (inner vmap)
+# inner vmap: one function (same params and q), its 256 points x, y of shape (256,)
+# outer vmap: the 64 functions; q has shape (64, 256), x and y (64, 256)
 predict_batch = vmap(vmap(model.apply, in_axes=(None, None, 0, 0)), in_axes=(None, 0, 0, 0))
 
 
@@ -260,6 +275,7 @@ print(f"{NUM_STEPS} steps in {wall_time:.0f} s; mean test error (20 functions) {
 fig, ax = plt.subplots(figsize=(6, 2.8))
 ax.semilogy(log["step"], log["loss"], label="training loss (MSE)")
 ax.semilogy(log["step"], log["error"], label="mean relative $L^2$ error,\n20 test functions")
+ax.set_title("two different quantities on one axis", fontsize=8)
 ax.set_xlabel("training step")
 ax.legend(**LEGEND)
 plt.show()
@@ -274,7 +290,7 @@ plt.show()
 u_orig = on_grid(lambda x, y: u_family_fn(C_ORIG, x, y), xs, ys)
 u_orig_pred = predict_on_grid(state.params, q_orig)
 err_orig = float(rel_l2_errors(state.params, q_orig[None], C_ORIG[None])[0])
-print(f"relative L2 error on the problem of notebook 04: {err_orig:.2e}")
+print(f"relative L2 error on the problem of notebook 04: {err_orig:.2e} (the PINN of notebook 04 reached about 1.2e-02)")
 
 fig, axs = plt.subplots(1, 3, figsize=(11, 3.4), sharey=True)
 vmax = float(jnp.abs(u_orig).max())
@@ -292,17 +308,18 @@ axs[0].set_ylabel("$y$")
 plt.show()
 
 # %% [markdown]
-# Now all 200 test functions. We also time the predictions: once trained, the
-# operator solves 200 problems on a $101 \times 101$ grid in a fraction of a
-# second, while the PINN of notebook 04 needed a full training run for one.
+# Now all 200 test functions. We also time the prediction alone: 200 solutions
+# on the $101 \times 101$ grid.
 
 # %%
-errors = np.asarray(rel_l2_errors(state.params, q_test, c_test))  # compiles once
+errors = np.asarray(rel_l2_errors(state.params, q_test, c_test))
+predict_all = jit(vmap(predict_on_grid, in_axes=(None, 0)))
+jax.block_until_ready(predict_all(state.params, q_test))  # compile once
 t0 = time.perf_counter()
-errors = np.asarray(jax.block_until_ready(rel_l2_errors(state.params, q_test, c_test)))
+jax.block_until_ready(predict_all(state.params, q_test))
 predict_time = time.perf_counter() - t0
 print(f"200 test functions: mean error {errors.mean():.2e}, median {np.median(errors):.2e}, max {errors.max():.2e}")
-print(f"time to predict and score all 200 on the 101 x 101 grid: {predict_time:.2f} s")
+print(f"time to predict all 200 solutions: {1e3 * predict_time:.1f} ms (training took {wall_time:.0f} s)")
 
 fig, ax = plt.subplots(figsize=(4.5, 3))
 ax.hist(errors, bins=30)
@@ -311,36 +328,108 @@ ax.set_ylabel("number of test functions")
 plt.show()
 
 # %% [markdown]
-# ## Outside the training distribution
+# A prediction takes milliseconds, but the training took minutes, about as long
+# as one PINN run of notebook 04, and the 1,000 training solutions had to come
+# from somewhere. Learning an operator pays off when it is used many times
+# (Section 6.2). A classical solver can also be fast per forcing: factor the
+# discretized operator once, and each new forcing costs one back-substitution.
 #
-# The training coefficients were drawn with standard deviation 1. What if a
-# forcing is three times larger than anything seen in training? The PDE is
-# linear, so the exact answer is simply three times larger too. The network,
-# however, has no way of knowing that.
+# ## How hard is this family?
+#
+# Since the forcings form a six-dimensional linear space and the true operator
+# is linear, a plain **linear least-squares fit** from the 256 sensor values to
+# the solution on the grid should do very well. It is a useful baseline for any
+# learned operator.
+
+# %%
+def grid_solution(c):
+    return on_grid(lambda x, y: u_family_fn(c, x, y), xs, ys).ravel()
+
+
+u_train_grid = vmap(grid_solution)(c_train)  # (1000, 10201)
+W, *_ = jnp.linalg.lstsq(q_train, u_train_grid, rcond=1e-6)  # linear map: 256 sensor values -> 10201 grid values
+
+
+def lstsq_errors(q, u_ref):
+    diff = q @ W - u_ref
+    return np.asarray(jnp.linalg.norm(diff, axis=1) / jnp.linalg.norm(u_ref, axis=1))
+
+
+errors_ls = lstsq_errors(q_test, vmap(grid_solution)(c_test))
+print(f"least squares on the 200 test functions: mean error {errors_ls.mean():.1e}")
+
+# %% [markdown]
+# The linear fit is essentially exact: on this family the operator-learning task
+# is easy, and the DeepONet's 2% is optimization error, not a limit of what can be
+# learned. The family was chosen to keep the example small and the exact answers
+# available; the DeepONet shows the machinery, not a hard problem. What matters
+# in practice is what happens outside the family.
+#
+# ## Outside the training family
+#
+# Two kinds of test. First, coefficients three times larger than in training:
+# the same shapes, larger amplitudes. Then three forcings whose solutions are not
+# in the family at all.
 
 # %%
 errors_x3 = np.asarray(rel_l2_errors(state.params, vmap(q_at_sensors)(3.0 * c_test), 3.0 * c_test))
-print(f"coefficients x 3: mean error {errors_x3.mean():.2e} (in distribution: {errors.mean():.2e})")
+errors_ls_x3 = lstsq_errors(vmap(q_at_sensors)(3.0 * c_test), vmap(grid_solution)(3.0 * c_test))
+print(f"coefficients x 3: DeepONet mean error {errors_x3.mean():.1e}, least squares {errors_ls_x3.mean():.1e}")
+
+S = lambda x, y: jnp.sin(jnp.pi * x) * jnp.sin(jnp.pi * y)
+outside = {
+    "cubic": lambda x, y: x**3 * S(x, y),
+    "higher frequency": lambda x, y: jnp.sin(2 * jnp.pi * x) * jnp.sin(2 * jnp.pi * y),
+    "localized bump": lambda x, y: (1 - x**2) * (1 - y**2) * jnp.exp(-10 * ((x - 0.3) ** 2 + (y + 0.2) ** 2)),
+}
+outside_errors = {}
+fig, axs = plt.subplots(2, 3, figsize=(9, 5.6), sharex=True, sharey=True)
+for j, (name, u_fn) in enumerate(outside.items()):
+    q_fn = lambda x, y, u_fn=u_fn: (grad(grad(u_fn, 0), 0)(x, y) + grad(grad(u_fn, 1), 1)(x, y) + u_fn(x, y))
+    q_s = on_grid(q_fn, x_sens, y_sens).ravel()
+    u_ref = on_grid(u_fn, xs, ys)
+    u_don = predict_on_grid(state.params, q_s)
+    u_ls = (q_s @ W).reshape(u_ref.shape)
+    rel = lambda u: float(jnp.linalg.norm(u - u_ref) / jnp.linalg.norm(u_ref))
+    outside_errors[name] = (rel(u_don), rel(u_ls))
+    vmax = float(jnp.abs(u_ref).max())
+    for ax, field, title in ((axs[0, j], u_ref, f"{name}: exact"), (axs[1, j], u_don, f"DeepONet, error {rel(u_don):.0%}")):
+        ax.contourf(xs, ys, field, levels=64, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
+        ax.set_title(title, fontsize=8)
+        ax.set_aspect("equal")
+plt.show()
+for name, (e_don, e_ls) in outside_errors.items():
+    print(f"{name:17s}: DeepONet error {e_don:.0%}, least squares {e_ls:.0%}")
 
 # %% [markdown]
-# The error grows sharply. A learned operator is reliable only on the kind of
-# inputs it was trained on (Section 6.2): it learns the examples, not the
-# equation. The next notebook puts the equation back into the loss.
+# The two tests fail for different reasons.
 #
-# **What to take away.** A DeepONet learns a map between functions from
-# examples. Once trained, it answers a new forcing with one forward pass, at a
-# small fraction of the cost of solving the problem again. Its accuracy is
-# that of interpolation within the training family, and it degrades outside it.
+# - **Larger amplitudes.** The exact answer is simply three times larger, and the
+#   linear fit gets it right. The DeepONet does not, because its branch is a
+#   nonlinear network: the $\tanh$ units saturate on inputs larger than any seen
+#   in training, so tripling $q$ does not triple the coefficients $b_k$. A
+#   branch without activations or biases would be exactly linear.
+# - **New shapes.** Both methods fail. Each can only produce solutions built
+#   from what the training set contained; neither knows the equation. The
+#   DeepONet's errors exceed 100%: predicting $u = 0$ would have done better.
+#
+# A learned operator is reliable only on the kind of inputs it was trained on
+# (Section 6.2). The next notebook puts the equation back into the loss.
+#
+# **What to take away.** A DeepONet learns the solution operator from examples.
+# Once trained, it answers a new forcing with one forward pass, at a small
+# fraction of the cost of solving the problem again. Always compare it with a
+# simple baseline, and test it outside the training family: there, its accuracy
+# degrades.
 #
 # ## Try this
 #
 # 1. Cut the training set to 100 functions. How much does the test error grow?
 #    (Notebook 07 repeats this with the PDE residual in the loss.)
-# 2. Test on a forcing outside the family, for example
-#    $u = x^3 \sin(\pi x)\sin(\pi y)$, which no polynomial of degree two
-#    reproduces.
-# 3. Reduce the latent dimension from 64 to 8. The trunk then offers only 8
-#    basis functions; how many does this family need?
+# 2. Reduce the latent dimension from 64 to 8, 6 and 4. The family has six
+#    degrees of freedom; what happens below six?
+# 3. Add the three out-of-family forcings, or others like them, to the training
+#    set. Does the DeepONet then handle similar shapes?
 
 # %%
 # Save results: scripts/run_all.py collects them into results/results.json
@@ -353,8 +442,13 @@ results = {
     "err_max": float(errors.max()),
     "err_orig": err_orig,
     "err_mean_x3": float(errors_x3.mean()),
+    "err_mean_lstsq": float(errors_ls.mean()),
+    "err_mean_lstsq_x3": float(errors_ls_x3.mean()),
     "predict_time_s": predict_time,
+    "predict_time_ms": 1e3 * predict_time,
 }
+for name, key in (("cubic", "cubic"), ("higher frequency", "freq"), ("localized bump", "bump")):
+    results[f"err_{key}"], results[f"err_{key}_lstsq"] = outside_errors[name]
 out_dir = pathlib.Path(os.environ.get("PBML_RESULTS_DIR", "../results"))
 out_dir.mkdir(parents=True, exist_ok=True)
 (out_dir / "06_helmholtz_deeponet.json").write_text(json.dumps(results, indent=2))

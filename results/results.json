@@ -98,12 +98,21 @@
   "06_helmholtz_deeponet": {
     "n_params": 49921,
     "num_steps": 20000,
-    "wall_time_s": 182.0960372920381,
+    "wall_time_s": 157.1649427919183,
     "err_mean": 0.02192108705639839,
     "err_median": 0.0204036682844162,
     "err_max": 0.04587138071656227,
     "err_orig": 0.021742353215813637,
     "err_mean_x3": 0.15527977049350739,
-    "predict_time_s": 0.0020200000144541264
+    "err_mean_lstsq": 5.840985863869719e-07,
+    "err_mean_lstsq_x3": 5.8466252994549e-07,
+    "predict_time_s": 0.0013689999468624592,
+    "predict_time_ms": 1.3689999468624592,
+    "err_cubic": 3.8188509941101074,
+    "err_cubic_lstsq": 0.770642876625061,
+    "err_freq": 2.1018006801605225,
+    "err_freq_lstsq": 1.0,
+    "err_bump": 2.382338047027588,
+    "err_bump_lstsq": 1.0077080726623535
   }
 }

@@ -64,6 +64,11 @@ r"\resInvKInit": ("05_helmholtz_inverse", "k2_init", "fixed2"),
     r"\resDONMax": ("06_helmholtz_deeponet", "err_max", "pct"),
     r"\resDONOrig": ("06_helmholtz_deeponet", "err_orig", "pct"),
     r"\resDONXThree": ("06_helmholtz_deeponet", "err_mean_x3", "pct"),
+    r"\resDONLsq": ("06_helmholtz_deeponet", "err_mean_lstsq", "sci"),
+    r"\resDONCubic": ("06_helmholtz_deeponet", "err_cubic", "pct"),
+    r"\resDONCubicLsq": ("06_helmholtz_deeponet", "err_cubic_lstsq", "pct"),
+    r"\resDONTime": ("06_helmholtz_deeponet", "predict_time_ms", "fixed1"),
+    r"\resDONTrainTime": ("06_helmholtz_deeponet", "wall_time_s", "int"),
     r"\resPIDONMean": ("07_helmholtz_pi_deeponet", "err_mean", "pct"),
     r"\resPIDONMax": ("07_helmholtz_pi_deeponet", "err_max", "pct"),
     r"\resPIDONOrig": ("07_helmholtz_pi_deeponet", "err_orig", "pct"),
@@ -94,6 +99,8 @@ def format_value(value: float, kind: str) -> str:
         if round(mantissa, 1) >= 10.0:
             mantissa, exponent = mantissa / 10.0, exponent + 1
         return rf"{mantissa:.1f}\times10^{{{exponent}}}"
+    if kind == "fixed1":
+        return f"{value:.1f}"
     if kind == "fixed2":
         return f"{value:.2f}"
     if kind == "fixed3":

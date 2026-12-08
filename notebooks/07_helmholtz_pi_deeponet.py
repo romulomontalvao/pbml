@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 07 · A physics-informed DeepONet: learning the operator without solutions
 #
-# *Companion notes, Section 7.8. Theory: Sections 6.3 and 6.6.*
+# *Companion notes, Section 7.8. Theory: Sections 6.4 and 6.7.*
 #
 # **What changes from notebook 06.** The DeepONet of notebook 06 needed 1,000
 # solutions to learn from, and in practice each one would cost a solver run.
@@ -22,7 +22,7 @@
 # **without any solution data**. As in a PINN, the loss asks the output to satisfy
 # the equation and the boundary condition, now for every forcing of the training
 # set at once (Wang, Wang and Perdikaris, 2021). The loss is the residual term
-# of the PINO loss (Section 6.6) plus a boundary term, with no data term.
+# of the PINO loss (Section 6.7) plus a boundary term, with no data term.
 #
 # Why can this work without solutions? For $k^2 = 1$ the problem is well posed
 # (notebook 04): $k^2$ is not an eigenvalue of the Laplacian on the square, so for
@@ -112,7 +112,7 @@ ys = jnp.linspace(-1.0, 1.0, 101)
 # %% [markdown]
 # The dataset: 1,000 training and 200 test functions. The input of the operator
 # is the forcing read by **sensors** on a fixed $16 \times 16$ grid: 256 numbers
-# per function (Section 6.3). Unlike the sensors of notebook 05, these read the
+# per function (Section 6.4). Unlike the sensors of notebook 05, these read the
 # input $q$, not the solution. A network needs an input vector of the same length,
 # with the same meaning, for every function, so the sensors sit at the same
 # places every time. Notebooks 06, 07 and 08 use the same coefficients, so the three
@@ -160,7 +160,7 @@ plt.show()
 #
 # ## The DeepONet
 #
-# A DeepONet (Section 6.3) has two subnetworks.
+# A DeepONet (Section 6.4) has two subnetworks.
 #
 # - The **branch** reads the 256 sensor values of $q$ and returns 64 numbers
 #   $b_k(q)$.
@@ -400,7 +400,7 @@ print(f"cubic forcing (outside the family): error {err_cubic:.0%}")
 #
 # The equation does offer something data could not: we can keep minimizing the
 # residual **for the new forcing alone**, starting from the trained operator
-# (Section 6.6). This is a PINN for one forcing, with a good initial guess.
+# (Section 6.7). This is a PINN for one forcing, with a good initial guess.
 
 # %%
 q_cubic_fn = lambda x, y: grad(grad(cubic, 0), 0)(x, y) + grad(grad(cubic, 1), 1)(x, y) + cubic(x, y)
@@ -461,7 +461,7 @@ print(f"after {REFINE_STEPS} refinement steps ({refine_time:.0f} s): cubic error
 #
 # 1. Set `N_TRAIN = 100` here and in notebook 06. Which network degrades more?
 #    Then add the data term of notebook 06 to this loss, with those 100 solutions
-#    and a weight of 1: this is the full PINO loss of Section 6.6.
+#    and a weight of 1: this is the full PINO loss of Section 6.7.
 # 2. Add $x^3$ to the polynomial basis (a seventh coefficient; no solutions are
 #    needed) and retrain. Test on the cubic forcing, now in the family, and on
 #    the localized bump of notebook 06, still outside it.

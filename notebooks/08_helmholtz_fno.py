@@ -426,7 +426,7 @@ print(f"cubic forcing (outside the family): error {err_cubic:.0%}")
 # 3. Pad the input fields before the lifting, continuing the coordinates into the
 #    padding, and repeat the resolution study.
 # 4. Add a PDE residual, computed with finite differences on the grid, to the
-#    loss: this is the PINO loss of Section 6.6. Evaluate it on grids finer than
+#    loss: this is the PINO loss of Section 6.7. Evaluate it on grids finer than
 #    the training data.
 
 # %%

@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 06 · Operator learning with DeepONet
 #
-# *Companion notes, Section 7.7. Theory: Sections 6.1 to 6.3.*
+# *Companion notes, Section 7.7. Theory: Sections 6.1 to 6.4.*
 #
 # **What changes from notebook 05.** Notebooks 04 and 05 trained one network for
 # *one* forcing $q$: a new forcing meant a new training run. Now we learn the
@@ -109,7 +109,7 @@ ys = jnp.linspace(-1.0, 1.0, 101)
 # %% [markdown]
 # The dataset: 1,000 training and 200 test functions. The input of the operator
 # is the forcing read by **sensors** on a fixed $16 \times 16$ grid: 256 numbers
-# per function (Section 6.3). Unlike the sensors of notebook 05, these read the
+# per function (Section 6.4). Unlike the sensors of notebook 05, these read the
 # input $q$, not the solution. A network needs an input vector of the same length,
 # with the same meaning, for every function, so the sensors sit at the same
 # places every time. Notebooks 07 and 08 use the same coefficients, so the three
@@ -157,7 +157,7 @@ plt.show()
 #
 # ## The DeepONet
 #
-# A DeepONet (Section 6.3) has two subnetworks.
+# A DeepONet (Section 6.4) has two subnetworks.
 #
 # - The **branch** reads the 256 sensor values of $q$ and returns 64 numbers
 #   $b_k(q)$.
@@ -210,7 +210,7 @@ print("trainable parameters:", n_params)
 #
 # Each step draws 64 training functions, evaluates the exact solution of each at
 # 256 random points, and takes an Adam step on the mean squared error
-# (Section 6.3). There is no PDE residual: this network learns from data only.
+# (Section 6.4). There is no PDE residual: this network learns from data only.
 # The learning rate decays by a factor of 0.8 every 2,000 steps, to about
 # $10^{-4}$ at the end: a schedule that, unlike the one notebook 04 replaced,
 # does decay. All numbers below come from a single training run.

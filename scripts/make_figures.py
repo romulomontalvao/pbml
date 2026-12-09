@@ -40,7 +40,7 @@ def field(ax, x, y, u, vmax, title):
 
 
 def error_field(ax, x, y, e, vmax, title):
-    im = ax.pcolormesh(x, y, e, cmap="magma", vmin=0.0, vmax=vmax, shading="gouraud", rasterized=True)
+    im = ax.pcolormesh(x, y, e, cmap="Purples", vmin=0.0, vmax=vmax, shading="gouraud", rasterized=True)
     _square(ax, title)
     return im
 

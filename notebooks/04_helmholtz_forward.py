@@ -319,7 +319,7 @@ for ax, field, title in ((axs[0], u_true, "exact $u$"), (axs[1], u_pred, r"PINN 
     im = ax.contourf(xs, ys, field, levels=64, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
     fig.colorbar(im, ax=ax, shrink=0.8)
     ax.set_title(title)
-im = axs[2].contourf(xs, ys, jnp.abs(u_pred - u_true), levels=64, cmap="magma")
+im = axs[2].contourf(xs, ys, jnp.abs(u_pred - u_true), levels=64, cmap="Purples")
 fig.colorbar(im, ax=axs[2], shrink=0.8, format="%.0e")
 axs[2].set_title(r"$|u_\theta - u|$")
 for ax in axs:

@@ -1,6 +1,6 @@
 {
   "meta": {
-    "date": "2026-12-08",
+    "date": "2026-12-09",
     "platform": "macOS-27.2.1-arm64-arm-64bit",
     "processor": "Apple M5 Pro",
     "python": "3.12.16",
@@ -71,7 +71,7 @@
   "04_helmholtz_forward": {
     "n_params": 3297,
     "num_steps": 20000,
-    "wall_time_s": 14.110449958010577,
+    "wall_time_s": 14.291819833102636,
     "rel_l2": 0.011575708165764809,
     "rel_l2_seed_median": 0.011575708165764809,
     "rel_l2_seed_min": 0.010356596671044827,
@@ -98,7 +98,7 @@
   "06_helmholtz_deeponet": {
     "n_params": 49921,
     "num_steps": 20000,
-    "wall_time_s": 145.57304962503258,
+    "wall_time_s": 146.86882870900445,
     "err_mean": 0.02192108705639839,
     "err_median": 0.0204036682844162,
     "err_max": 0.04587138071656227,
@@ -106,9 +106,9 @@
     "err_mean_x3": 0.15527977049350739,
     "err_mean_lstsq": 5.840985863869719e-07,
     "err_mean_lstsq_x3": 5.8466252994549e-07,
-    "predict_time_s": 0.001298332936130464,
-    "predict_time_ms": 1.298332936130464,
-    "ms_per_step": 7.278652481251629,
+    "predict_time_s": 0.0013307500630617142,
+    "predict_time_ms": 1.3307500630617142,
+    "ms_per_step": 7.343441435450222,
     "err_cubic": 3.8188509941101074,
     "err_cubic_lstsq": 0.770642876625061,
     "err_freq": 2.1018006801605225,
@@ -119,8 +119,8 @@
   "07_helmholtz_pi_deeponet": {
     "n_params": 49921,
     "num_steps": 20000,
-    "wall_time_s": 232.37519866693765,
-    "ms_per_step": 11.618759933346883,
+    "wall_time_s": 234.99219762498979,
+    "ms_per_step": 11.749609881249489,
     "err_mean": 0.03130603954195976,
     "err_median": 0.028291836380958557,
     "err_max": 0.07312724739313126,
@@ -131,13 +131,13 @@
     "err_cubic_refined": 0.13759100437164307,
     "err_family_refined": 1.058760166168213,
     "refine_steps": 1000,
-    "refine_time_s": 2.7408292499603704
+    "refine_time_s": 2.814590458991006
   },
   "08_helmholtz_fno": {
     "n_params": 2368001,
     "num_steps": 5000,
-    "wall_time_s": 131.38590550003573,
-    "ms_per_step": 26.277181100007148,
+    "wall_time_s": 145.05964200000744,
+    "ms_per_step": 29.011928400001487,
     "err_mean": 0.006040127947926521,
     "err_median": 0.005788503214716911,
     "err_max": 0.014424733817577362,

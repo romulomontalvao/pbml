@@ -42,6 +42,8 @@ MACROS: dict[str, tuple[str, str, str]] = {
     r"\resFFScaleHundredMed": ("03_toy_fourier_features", "scale_100_median", "fixed2"),
     r"\resFFRelErrWide": ("03_toy_fourier_features", "rel_l2_wide", "fixed2"),
     r"\resFFParamsWide": ("03_toy_fourier_features", "n_params_wide", "int"),
+    r"\resFFOmegaInit": ("03_toy_fourier_features", "b_max_init", "fixed1"),
+    r"\resFFOmegaFinal": ("03_toy_fourier_features", "b_max_final", "fixed1"),
     r"\resFFScaleTwentyMed": ("03_toy_fourier_features", "scale_20_median", "sci"),
     r"\resFFScaleFiveMed": ("03_toy_fourier_features", "scale_5_median", "sci"),
     r"\resFwdRelErr": ("04_helmholtz_forward", "rel_l2", "pct"),

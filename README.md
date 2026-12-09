@@ -73,8 +73,8 @@ brew install uv
 <https://docs.astral.sh/uv/getting-started/installation/>.) Then:
 
 ```bash
-git clone https://github.com/romulomontalvao/physics-based-ml-coppe-ufrj
-cd physics-based-ml-coppe-ufrj
+git clone https://github.com/romulomontalvao/pbml
+cd pbml
 uv sync                          # installs Python 3.12 and all libraries
 uv run jupyter lab notebooks/    # opens the notebooks
 ```

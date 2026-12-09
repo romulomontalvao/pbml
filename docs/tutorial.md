@@ -34,8 +34,8 @@ each random input to produce the ground-truth output.
 Clone the repository:
 
 ```bash
-git clone https://github.com/romulomontalvao/physics-based-ml-coppe-ufrj
-cd physics-based-ml-coppe-ufrj
+git clone https://github.com/romulomontalvao/pbml
+cd pbml
 ```
 
 You need [uv](https://docs.astral.sh/uv/). Install it with

@@ -1,63 +1,138 @@
-# CPC 815: Physics-based Machine Learning
+# Physics-Based Machine Learning: course material
 
-> **Private working copy.** This repository holds the hands-on notebooks of the
-> companion notes *Physics-Based Machine Learning: Weighted Residual Methods,
-> PINNs and Neural Operators* and the data toolkit for the course assignments.
+Hands-on notebooks, figures and data tools for the course **CPC 815:
+Physics-based Machine Learning**, Civil Engineering Program (PEC), COPPE,
+Federal University of Rio de Janeiro (UFRJ).
 
-Civil Engineering Program (PEC), COPPE — Federal University of Rio de Janeiro (UFRJ)
+The repository accompanies the companion notes
 
-`pbml-data` is the data-generation and data-loading toolkit for the course's
-operator-learning exercises (DeepONet / FNO). It produces parametric training
-data for two PDE problems: given a random **input field**, predict the
-corresponding **solution field**.
+> R. M. Silva and A. L. G. A. Coutinho, *Physics-Based Machine Learning:
+> Companion Notes*. arXiv (link to follow).
 
-| Problem | Input field | Output field | Type | Solver |
-|---|---|---|---|---|
-| Elasticity | Young's modulus `E(x, y)` | out-of-plane displacement `w(x, y)` | 2D, steady | Devito + conjugate gradient |
-| CFD (Burgers) | initial velocity `(u0, v0)(x, y)` | velocity `(u, v)(x, y, T)` | 2D + time | NumPy (explicit finite differences) |
+The notes start from the weighted residual methods behind finite elements and
+spectral methods, then build physics-informed neural networks (PINNs) and neural
+operators (DeepONet, FNO) on that foundation. Section 7 of the notes is a set of
+worked examples, and every one of them is a notebook here: the code, its saved
+outputs, and the scripts that turn those outputs into the numbers, tables and
+figures printed in the notes.
 
-It is managed with [`uv`](https://docs.astral.sh/uv/) and uses
-[Devito](https://www.devitoproject.org/) for the elasticity solver.
+![The notebook-04 Helmholtz problem, never seen in training, predicted by the three operator networks of notebooks 06, 07 and 08](docs/images/operators.png)
+
+*The 2D Helmholtz problem of notebook 04, predicted in one forward pass by a
+DeepONet trained on solutions (06), a physics-informed DeepONet trained on the
+equation alone (07) and a Fourier neural operator (08). Bottom row: absolute
+errors on a common scale.*
 
 ---
 
-## Quick start
+## What you will learn
 
-You need [`uv`](https://docs.astral.sh/uv/), the Python package and project
-manager. Install it with one of:
+The nine notebooks go from a one-dimensional curve fit to operator learning.
+Each builds on the one before, so they are best worked through in order; with
+little time, run 01, 02, 04 and 06.
+
+| | Notebook | What it shows | Notes |
+|---|---|---|---|
+| 00 | [`jax_primer`](notebooks/00_jax_primer.ipynb) | JAX from scratch: `grad`, `vmap`, `jit`, random keys, pytrees, and the Flax + Optax training loop that every later notebook uses | 7.1 |
+| 01 | [`toy_supervised`](notebooks/01_toy_supervised.ipynb) | Fitting sin(6x) from 8 samples: the loss goes to zero and the network learns the wrong function, an alias | 7.2 |
+| 02 | [`toy_physics_informed`](notebooks/02_toy_physics_informed.ipynb) | The same 8 samples plus the equation: a first PINN, and how to weight the loss terms | 7.3 |
+| 03 | [`toy_fourier_features`](notebooks/03_toy_fourier_features.ipynb) | A high-frequency solution: spectral bias, and Fourier features as the remedy | 7.4 |
+| 04 | [`helmholtz_forward`](notebooks/04_helmholtz_forward.ipynb) | The 2D Helmholtz equation from the physics alone, and where a boundary penalty puts the error | 7.5 |
+| 05 | [`helmholtz_inverse`](notebooks/05_helmholtz_inverse.ipynb) | The same problem with the wave number unknown, recovered from a fixed 8 × 8 grid of sensors; when sensors cannot identify it, and how noise is amplified | 7.6 |
+| 06 | [`helmholtz_deeponet`](notebooks/06_helmholtz_deeponet.ipynb) | Learning the solution operator from solutions with a DeepONet, against a least-squares baseline and forcings outside the training family | 7.7 |
+| 07 | [`helmholtz_pi_deeponet`](notebooks/07_helmholtz_pi_deeponet.ipynb) | The same operator learned from the equation alone, then refined for a single new forcing | 7.8 |
+| 08 | [`helmholtz_fno`](notebooks/08_helmholtz_fno.ipynb) | A Fourier neural operator on grids, and how accurate it is on grids it was not trained on | 7.9 |
+
+Every notebook runs on a laptop CPU. Notebooks 00 to 04 take about a minute or
+less each, 06 to 08 two to five minutes, and 05 about five minutes.
+
+![Fourier features (notebook 03): plain network and Fourier features on a high-frequency solution, and the error against the feature scale](docs/images/toy_fourier.png)
+
+![Inverse problem (notebook 05): the 8 x 8 sensor grid, the wave number recovered during training, and the error of the field](docs/images/helmholtz_inverse.png)
+
+*Top: a plain network and Fourier features on a high-frequency solution, and the
+error against the feature scale (notebook 03). Bottom: the inverse problem, with
+the 8 × 8 sensor grid, the wave number recovered during training and the error
+of the field (notebook 05).*
+
+---
+
+## Getting started
+
+The course uses [`uv`](https://docs.astral.sh/uv/) to install Python and every
+library at the exact versions used for the notes. Install `uv` once:
 
 ```bash
 # macOS / Linux
 curl -LsSf https://astral.sh/uv/install.sh | sh
-
-# or via Homebrew
+# or with Homebrew
 brew install uv
 ```
 
-See <https://docs.astral.sh/uv/getting-started/installation/> for other options
-(Windows, pip, etc.).
-
-Then, from the project folder:
+(Windows and other options:
+<https://docs.astral.sh/uv/getting-started/installation/>.) Then:
 
 ```bash
-# 1. Install dependencies (uv picks up the pinned Python automatically)
-uv sync
+git clone https://github.com/romulomontalvao/physics-based-ml-coppe-ufrj
+cd physics-based-ml-coppe-ufrj
+uv sync                          # installs Python 3.12 and all libraries
+uv run jupyter lab notebooks/    # opens the notebooks
 ```
 
-> **Python version.** The project pins Python 3.12 (see `.python-version`):
-> Devito does not yet build against newer Pythons, and JAX 0.12 needs at least
-> 3.12. `uv` installs 3.12 for you automatically.
+No GPU is needed. Each notebook can also be opened on Google Colab, where its
+first cell installs the libraries.
+
+> **Why Python 3.12?** JAX needs at least 3.12, and Devito, used by the data
+> toolkit below, does not yet build on newer versions. `uv` installs 3.12 for
+> you.
+
+---
+
+## Reproducing the notes
+
+Every number in Section 7 of the notes is generated from the saved runs, not
+typed by hand:
 
 ```bash
-# 2. Generate data
+uv run python scripts/run_all.py                         # rerun every notebook (about 20 min)
+uv run python scripts/make_tables.py --out results.tex   # the numbers, as LaTeX macros
+uv run python scripts/make_figures.py --out figures/     # the figures of Section 7
+uv run pytest                                            # code, outputs and numbers agree
+```
+
+`run_all.py` executes each notebook in full and saves its outputs in the
+`.ipynb` file and its headline numbers in
+[`results/results.json`](results/results.json). The figures are drawn with
+Matplotlib and [SciencePlots](https://github.com/garrettj403/SciencePlots) at
+the exact text width and font of the notes, so they go in without rescaling
+(`--format png` gives the copies shown on this page). A rerun on other hardware
+gives slightly different numbers.
+
+Each notebook is stored twice, kept in sync by
+[jupytext](https://jupytext.readthedocs.io/): the `.py` file is the readable
+source, and the `.ipynb` file holds the outputs. See
+[`notebooks/README.md`](notebooks/README.md).
+
+---
+
+## Data toolkit for the assignments
+
+`pbml-data` generates training data for the operator-learning assignments:
+given a random input field, predict the corresponding solution field.
+
+| Problem | Input field | Output field | Type | Solver |
+|---|---|---|---|---|
+| Elasticity (anti-plane shear) | Young's modulus `E(x, y)` | out-of-plane displacement `w(x, y)` | 2D, steady | Devito + conjugate gradient |
+| CFD (viscous Burgers) | initial velocity `(u0, v0)(x, y)` | velocity `(u, v)(x, y, T)` | 2D + time | NumPy, explicit finite differences |
+
+```bash
 uv run pbml-generate elasticity --n-samples 500 --nx 64 --out data/elasticity_train.npz
 uv run pbml-generate burgers    --n-samples 500 --nx 64 --out data/burgers_train.npz
 ```
 
-Each `--out` is a single `.npz` file. Generation is fast (tens of ms per sample),
-so hundreds of samples take seconds to a minute or two.
+![Elasticity: Young's modulus E(x, y) and displacement w(x, y) for two samples](figures/tutorial_elasticity_pairs.png)
 
-Load and sample the data in your notebook (JAX):
+Samplers for both kinds of network are included:
 
 ```python
 import jax
@@ -66,145 +141,55 @@ from pbml_data.dataloader import load_dataset, FNOSampler, DeepONetSampler
 data, meta = load_dataset("data/elasticity_train.npz")
 q, u, x, y = data["q"], data["u"], data["x"], data["y"]
 
-# FNO: random batches of (input, output) fields
-sampler = FNOSampler(q, u, batch_size=20, rng_key=jax.random.PRNGKey(0))
-batch = next(iter(sampler))            # {"q": (20, H, W), "u": (20, H, W)}
+# FNO: random batches of whole (input, output) fields
+batch = next(iter(FNOSampler(q, u, batch_size=20, rng_key=jax.random.PRNGKey(0))))
 
-# DeepONet: random functions + random query points
-sampler = DeepONetSampler(q, u, x, y, batch_size_f=64, batch_size_p=256,
-                          n_sensors=16, rng_key=jax.random.PRNGKey(0))
-batch = next(iter(sampler))            # {"q": (64, 256), "x": (64, 256), "u": (64, 256)}
+# DeepONet: random functions and random query points
+batch = next(iter(DeepONetSampler(q, u, x, y, batch_size_f=64, batch_size_p=256,
+                                  n_sensors=16, rng_key=jax.random.PRNGKey(0))))
 ```
 
-A complete walkthrough (generate → plot → load → sample) is in
-[`docs/tutorial.md`](docs/tutorial.md).
+The equations, the parameters of each generator, the file format and a complete
+walkthrough (generate, plot, load, sample) are in
+[`docs/tutorial.md`](docs/tutorial.md). Every parameter lives in a dataclass
+(`ElasticityConfig`, `BurgersConfig`); `uv run pbml-generate <problem> --help`
+lists the command-line flags.
 
 ---
-
-## The two problems
-
-### 1. Elasticity: anti-plane shear (2D, steady)
-
-We solve the static **anti-plane shear** (mode III) of a heterogeneous, linearly
-elastic solid on the clamped domain `[-1, 1]^2`:
-
-```
-div(mu grad w) + f = 0,      w = 0 on the boundary,
-```
-
-where `w(x, y)` is the out-of-plane displacement and
-`mu(x, y) = E(x, y) / (2 (1 + nu))` is the shear modulus, with `E` the Young's
-modulus field and `nu` the (constant) Poisson ratio. `f` is a fixed body force.
-The operator to learn is `E(x, y) -> w(x, y)`.
-
-**Input field** — the Young's modulus `E(x, y)` can be generated in two ways (choose
-with `field_kind` / `--field`):
-
-- **`binary`** (the *default*): a discontinuous two-phase composite — `E` takes
-  exactly two values `e_lo` / `e_hi` with sharp interfaces.
-- **`lognormal`**: a smooth log-normal field `E = e_mean * exp(e_std * g)`.
-
-In both cases the **correlation length** is set *independently* in each direction
-(`length_scale_x`, `length_scale_y`), so the field can be anisotropic (elongated
-features).
-
-### 2. CFD: viscous Burgers (2D + time)
-
-We solve the 2D viscous Burgers equations for a velocity field `(u, v)`:
-
-```
-du/dt + u du/dx + v du/dy = nu (d2u/dx2 + d2u/dy2)
-dv/dt + u dv/dx + v dv/dy = nu (d2v/dx2 + d2v/dy2)
-```
-
-on the doubly-periodic domain `[-1, 1]^2`, from a random smooth initial
-condition, up to a **fixed** final time `T` (`t_final`). Every sample is
-integrated to the *same* time `T`, so the dataset is "initial condition → state
-at time `T`" for all samples. The operator to learn is
-`(u0, v0)(x, y) -> (u, v)(x, y, T)`; input and output are both two-channel
-fields (one channel per velocity component). The initial-condition correlation
-length is set with `length_scale_x` / `length_scale_y`.
-
-### Example input/output pairs
-
-**Elasticity** — Young's modulus `E(x, y)` (left) and displacement `w(x, y)` (right), two samples:
-
-![Elasticity: E(x,y) -> w(x,y)](figures/tutorial_elasticity_pairs.png)
-
-**Burgers** — initial velocity `(u0, v0)` (left two) and the velocity at time `T` (right two), two samples:
-
-![Burgers: (u0,v0) -> (u,v)(T)](figures/tutorial_burgers_pairs.png)
-
----
-
-## Data format
-
-Each `.npz` file contains:
-
-- `q` — the input field(s):
-  - elasticity: `(N, ny, nx)` (the Young's modulus field)
-  - burgers: `(N, ny, nx, 2)` (two velocity components on the last axis)
-- `u` — the output field(s), same shape as `q`
-- `x`, `y` — the 1-D grid coordinates (length `nx`, `ny`)
-- `meta` — a JSON string with the configuration (problem, resolution, physics
-  parameters, `n_samples`)
-
-Everything is stored as `float32`. The field convention is
-`field[j, i] = f(x_i, y_j)` (y on axis 0, x on axis 1). The `x`/`y` coordinates
-are `linspace(-1, 1, n)` for elasticity and `linspace(-1, 1, n, endpoint=False)`
-for the periodic Burgers grid.
-
----
-
-## Dataloader
-
-- `load_dataset(path)` — reads an `.npz` file back as JAX arrays (plus the `meta`
-  dict).
-- `FNOSampler(q, u, batch_size, rng_key)` — returns random batches of whole
-  `(input, output)` fields, for grid-to-grid models.
-- `DeepONetSampler(q, u, x, y, batch_size_f, batch_size_p, n_sensors, rng_key)`
-  — returns random functions *and* random query points: the branch sees the input
-  field at a coarse `n_sensors × n_sensors` grid (flattened), the trunk sees
-  `(x, y)`, and the target is the output interpolated at those points.
-- `sensors(q, n_sensors)` — downsamples an input field to a coarse sensor grid
-  (the DeepONet branch input).
-
-To rebuild the coordinate grid (for grid-to-grid models):
-`x_grid, y_grid = jnp.meshgrid(x, y)`.
-
-See [`docs/tutorial.md`](docs/tutorial.md) for a full worked example and
-[`src/pbml_data/dataloader.py`](src/pbml_data/dataloader.py) for the exact
-signatures.
-
----
-
-## Notebooks
-
-The notebooks in [`notebooks/`](notebooks/) follow Section 7 of the companion
-notes, from a JAX primer to operator learning. Each one runs on a laptop CPU:
-
-```bash
-uv sync
-uv run jupyter lab notebooks/
-```
-
-See [`notebooks/README.md`](notebooks/README.md) for the list and the order.
 
 ## Repository layout
 
 ```
-notebooks/         hands-on notebooks (jupytext .py source + executed .ipynb)
-results/           headline numbers of the canonical runs (results.json)
-scripts/           run all notebooks, generate LaTeX tables and figures
-src/pbml_data/     the package (fields, solvers, generation, dataloader, CLI)
-tests/             pytest suite (manufactured solutions, periodicity, shapes)
-docs/              tutorial (markdown + PDF)
-figures/           example input/output pairs used by the tutorial
+notebooks/        the nine notebooks (.py source + executed .ipynb)
+results/          headline numbers and fields of the full runs
+scripts/          rerun the notebooks; build the tables and figures of the notes
+src/pbml_data/    data toolkit: random fields, solvers, generation, dataloaders, CLI
+tests/            pytest suite: solvers, notebooks, numbers and figures
+docs/             data tutorial; images for this page
+figures/          example input/output pairs of the data toolkit
 ```
 
-## Configuration
+---
 
-Every physical and numerical parameter lives in a `dataclass`
-(`ElasticityConfig`, `BurgersConfig`), so it is explicit and reproducible. The
-CLI exposes the most common ones; the Python API accepts a config object
-directly. See `uv run pbml-generate <problem> --help` for the flags.
+## Citing
+
+If you use this material, please cite the notes:
+
+```bibtex
+@misc{silva_coutinho_pbml,
+  author = {R\^omulo M. Silva and Alvaro L. G. A. Coutinho},
+  title  = {Physics-Based Machine Learning: Companion Notes},
+  note   = {arXiv preprint, to appear}
+}
+```
+
+## Acknowledgements
+
+The order of the JAX primer follows the JAX tutorial of the
+[TRIPODS Winter School 2022](https://github.com/PredictiveIntelligenceLab/TRIPODS_Winter_School_2022);
+its code is new. For a longer introduction to JAX and Flax, see Phillip Lippe's
+[UvA Deep Learning Tutorials](https://uvadlc-notebooks.readthedocs.io/en/latest/).
+
+## License
+
+[MIT](LICENSE).

@@ -351,7 +351,7 @@ plt.show()
 # A step evaluates the residual at 4,096 points, each with second derivatives of
 # the network, plus the network itself at 16,384 boundary points. Notebook 06
 # evaluated the network, without derivatives, at 16,384 points per step. A step
-# here takes roughly 1.5 times as long (wall time on a laptop CPU). The loss terms
+# here takes about 1.6 times as long (wall time on a laptop CPU). The loss terms
 # stay noisy because every step sees different forcings and points.
 #
 # ## Results on unseen forcings

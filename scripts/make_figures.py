@@ -232,13 +232,15 @@ FIGURES = (toy_supervised, toy_physics, toy_fourier, helmholtz_forward, helmholt
 def main():
     parser = argparse.ArgumentParser()
     parser.add_argument("--out", type=pathlib.Path, required=True)
+    parser.add_argument("--format", default=EXT.lstrip("."), help="file format: the notes use the default; png for web pages")
+    parser.add_argument("--dpi", type=int, default=200, help="resolution of raster formats")
     args = parser.parse_args()
     args.out.mkdir(parents=True, exist_ok=True)
     W = setup("notes")["textwidth_in"]
     for make in FIGURES:
         fig = make(W)
         w, h = fig.get_size_inches()
-        fig.savefig(args.out / f"{make.__name__}{EXT}")
+        fig.savefig(args.out / f"{make.__name__}.{args.format}", dpi=args.dpi)
         plt.close(fig)
         print(f"wrote {make.__name__}: {w * 25.4:.1f} x {h * 25.4:.1f} mm")
 

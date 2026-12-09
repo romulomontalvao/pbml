@@ -1,7 +1,8 @@
 # Hands-on notebooks
 
-The notebooks follow Section 7 of the companion notes. Each one changes a single
-ingredient of the one before, so work through them in order.
+The notebooks follow Section 7 of the companion notes. Each builds on the one
+before, usually by changing one ingredient, so work through them in order;
+notebooks 04 and 08 change several things at once, and say so at their start.
 
 | Notes | Notebook | What it shows |
 |---|---|---|
@@ -24,8 +25,8 @@ uv sync
 uv run jupyter lab notebooks/
 ```
 
-Everything runs on a laptop CPU; the longest notebook trains for about four
-minutes. Each notebook can also be opened on Google Colab, where its first cell
+Everything runs on a laptop CPU. Notebooks 00 to 04 take about a minute or less
+each, 06 to 08 two to five minutes, and 05 about five minutes. Each notebook can also be opened on Google Colab, where its first cell
 installs the libraries.
 
 ## Files

@@ -40,9 +40,8 @@ def field(ax, x, y, u, vmax, title):
 
 
 def error_field(ax, x, y, e, vmax, title):
-    im = ax.pcolormesh(x, y, e, cmap="Purples", vmin=0.0, vmax=vmax, shading="gouraud", rasterized=True)
-    _square(ax, title)
-    return im
+    """A signed error, in the same color map as the fields: white where the error is zero."""
+    return field(ax, x, y, e, vmax, title)
 
 
 def sci_colorbar(fig, im, ax):
@@ -139,8 +138,8 @@ def helmholtz_forward(W):
     field(axs[0], x, y, ut, vmax, "(a) exact $u$")
     im = field(axs[1], x, y, up, vmax, r"(b) PINN $u_\theta$")
     fig.colorbar(im, ax=axs[:2], shrink=0.85, pad=0.02)
-    e = np.abs(up - ut)
-    im = error_field(axs[2], x, y, e, float(e.max()), r"(c) $|u_\theta - u|$")
+    e = up - ut
+    im = error_field(axs[2], x, y, e, float(np.abs(e).max()), r"(c) $u_\theta - u$")
     sci_colorbar(fig, im, axs[2])
     for ax in axs:
         ax.set_xlabel("$x$")
@@ -165,8 +164,8 @@ def helmholtz_inverse(W, k2_true=1.0):
     ax.set_xlabel("training step")
     ax.set_ylabel("$k^2$")
     ax.set_title("(b) estimate of $k^2$")
-    e = np.abs(up - ut)
-    im = error_field(axs[2], x, y, e, float(e.max()), r"(c) $|u_\theta - u|$")
+    e = up - ut
+    im = error_field(axs[2], x, y, e, float(np.abs(e).max()), r"(c) $u_\theta - u$")
     sci_colorbar(fig, im, axs[2])
     axs[2].set_xlabel("$x$")
     shared_legend(fig, axs, 2)
@@ -180,8 +179,8 @@ def operators(W):
     vmax = float(np.abs(ut).max())
     preds = [("DeepONet", x, y, don["u_orig_pred"], ut), ("PI-DeepONet", x, y, pidon["u_orig_pred"], ut),
              ("FNO", g, g, fno["u_orig_pred"], fno["u_orig"])]
-    errs = [np.abs(p - t) for _, _, _, p, t in preds]
-    emax = max(float(e.max()) for e in errs)
+    errs = [p - t for _, _, _, p, t in preds]
+    emax = max(float(np.abs(e).max()) for e in errs)
     fig, axs = plt.subplots(2, 4, figsize=(W, 0.50 * W))
     field(axs[0, 0], x, y, ut, vmax, "exact $u$")
     for j, (name, xx, yy, p, _) in enumerate(preds, start=1):

@@ -314,9 +314,11 @@ for ax, field, title in ((axs[0], u_orig, "exact $u$"), (axs[1], u_orig_pred, "F
     im = ax.contourf(g, g, field, levels=64, cmap="RdBu_r", vmin=-vmax, vmax=vmax)
     fig.colorbar(im, ax=ax, shrink=0.8)
     ax.set_title(title)
-im = axs[2].contourf(g, g, jnp.abs(u_orig_pred - u_orig), levels=64, cmap="Purples")
+err = u_orig_pred - u_orig  # signed error: white where it is zero, as in the solution plots
+emax = float(jnp.abs(err).max())
+im = axs[2].contourf(g, g, err, levels=64, cmap="RdBu_r", vmin=-emax, vmax=emax)
 fig.colorbar(im, ax=axs[2], shrink=0.8, format="%.0e")
-axs[2].set_title("absolute error")
+axs[2].set_title(r"error $u_\theta - u$")
 for ax in axs:
     ax.set_aspect("equal")
     ax.set_xlabel("$x$")

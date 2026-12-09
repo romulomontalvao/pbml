@@ -20,8 +20,8 @@ figures printed in the notes.
 
 *The 2D Helmholtz problem of notebook 04, predicted in one forward pass by a
 DeepONet trained on solutions (06), a physics-informed DeepONet trained on the
-equation alone (07) and a Fourier neural operator (08). Bottom row: absolute
-errors on a common scale.*
+equation alone (07) and a Fourier neural operator (08). Bottom row: the errors,
+in the same colors and on a common scale; white is zero error.*
 
 ---
 

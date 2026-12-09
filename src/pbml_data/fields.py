@@ -48,12 +48,16 @@ def gaussian_random_field(
     rng:
         A ``numpy.random.Generator`` instance (the source of randomness).
     """
-    # Frequencies, in cycles per grid length (1 = the whole domain).
-    kx = np.fft.fftfreq(nx) * nx          # length nx, one per x-column
-    ky = np.fft.fftfreq(ny) * ny          # length ny, one per y-row
+    # Angular wavenumbers, in radians per grid point (k = 2*pi*j/n). This is the
+    # correct convention: the lowest non-zero mode has wavenumber 2*pi/n, so the
+    # Gaussian filter exp(-(L*k)^2 / 2) keeps features of size ~L grid points.
+    # (Using fftfreq(n)*n -- integer cycles per domain -- over-scales k by a
+    # factor of ~n/2pi and wipes out every non-zero mode for L >= 9, leaving a
+    # constant or NaN field.)
+    kx = 2.0 * np.pi * np.fft.fftfreq(nx)
+    ky = 2.0 * np.pi * np.fft.fftfreq(ny)
 
-    # Gaussian low-pass filter: keep only the modes up to ~1/length_scale, with
-    # independent scales in the two directions.
+    # Gaussian low-pass filter, with independent correlation lengths in x and y.
     filt = np.exp(-0.5 * ((length_scale_x * kx)[None, :] ** 2
                           + (length_scale_y * ky)[:, None] ** 2))
 

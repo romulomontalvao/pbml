@@ -49,3 +49,21 @@ def test_anisotropic_correlation_length():
     roughness_x = np.abs(np.diff(f, axis=1)).mean()   # variation along x
     roughness_y = np.abs(np.diff(f, axis=0)).mean()   # variation along y
     assert roughness_x < roughness_y
+
+
+def test_length_scale_is_in_grid_points():
+    """Larger length scales must give smoother (but still random) fields.
+
+    Regression test: with the wrong wavenumber convention (fftfreq(n) * n) the
+    filter wiped out every non-zero mode for L >= 9 (constant / NaN field) and
+    L = 3 and L = 6 gave practically identical fields.
+    """
+    roughness = []
+    for L in (3.0, 6.0, 12.0):
+        f = gaussian_random_field(64, 64, length_scale_x=L, length_scale_y=L,
+                                  rng=np.random.default_rng(0))
+        assert np.isfinite(f).all()
+        assert abs(f.std() - 1.0) < 1e-6
+        roughness.append(np.abs(np.diff(f, axis=1)).mean())
+    # roughly halving the roughness each time L doubles
+    assert roughness[0] > 1.5 * roughness[1] > 2.25 * roughness[2]

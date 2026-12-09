@@ -1,0 +1,805 @@
+\documentclass[aspectratio=169,10pt]{beamer}
+\usetheme[nofirafonts]{focus}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage{lmodern}
+
+\renewcommand{\familydefault}{\sfdefault}
+
+\usepackage{amsmath,amssymb,amsfonts}
+\usepackage{physics}
+% Equation numbers quoted inside the shared fig_*.tex files: the slides number
+% the PINN and operator sections 4 and 5; the notes number them 5 and 6.
+\newcommand{\figeq}[2]{(#1.#2)}
+\usepackage{booktabs}
+\usepackage{graphicx}
+\usepackage{tikz}
+\usepackage{adjustbox}
+\usetikzlibrary{arrows.meta}
+
+\setbeamertemplate{navigation symbols}{}
+
+\title{Physics-Based Machine Learning: Notes}
+\subtitle{Weighted Residual Methods \& Foundations for PINNs}
+\author{Alvaro L. G. A. Coutinho \\ Rômulo Montalvão Silva}
+\date{}
+
+\begin{document}
+
+\begin{frame}
+	\maketitle
+\end{frame}
+
+\begin{frame}{Table of Contents}
+	\tableofcontents
+\end{frame}
+
+%==========================================================
+\section{The Model Problem \& The Residual Idea}
+%==========================================================
+
+\begin{frame}[t]{1.1 The Boundary Value Problem}
+	Let $\Omega \subset \mathbb{R}^n$ be an open, bounded domain with boundary $\partial\Omega$. We seek $u : \bar{\Omega} \to \mathbb{R}$ satisfying:
+	\begin{align}
+		\mathcal{L}[u] & = f \quad \text{in } \Omega \tag{1.1}         \\
+		u              & = g \quad \text{on } \partial\Omega \tag{1.2}
+	\end{align}
+	where $\mathcal{L}$ is a differential operator, $f$ is a known forcing function, and $g$ is the boundary data. A canonical example is the Poisson equation, where $\mathcal{L} = -\nabla^2$.
+\end{frame}
+
+\begin{frame}[t]{1.2 The Residual}
+	Since we cannot generally find $u$ exactly, we build an approximation $\tilde{u} \approx u$. Define the \textbf{residual}:
+	\begin{equation}
+		R(x;\,\tilde{u}) = \mathcal{L}[\tilde{u}](x) - f(x), \quad x \in \Omega \tag{1.3}
+	\end{equation}
+	Note that $R = 0$ everywhere if and only if $\tilde{u}$ is the exact solution. For any other $\tilde{u}$, we have $R \not\equiv 0$.
+
+	\begin{alertblock}{Key Insight}
+		The goal is not to eliminate $R$ pointwise, but to make it small on average: this is the weighted residual idea.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{1.3 Function Spaces}
+	Before choosing a method, we must specify where $\tilde{u}$ and the test functions live. This is not just formalism: it determines whether the method is well-posed and what regularity the solution needs.
+
+	\begin{block}{Definition 1.1: $L^2(\Omega)$}
+		The space of square-integrable functions:
+		\[
+			L^2(\Omega) = \left\{ v : \Omega \to \mathbb{R} \;\middle|\; \int_\Omega \abs{v(x)}^2 \dd{x} < \infty \right\}
+		\]
+		with inner product:
+		\[
+			\langle u, v \rangle_{L^2} = \int_\Omega u(x)\, v(x)\dd{x}
+		\]
+	\end{block}
+\end{frame}
+
+\begin{frame}[t]{1.3 Function Spaces (continued)}
+	\begin{block}{Definition 1.2: The Sobolev space $H^1(\Omega)$}
+		\[
+			H^1(\Omega) = \left\{ v \in L^2(\Omega) \;\middle|\; \nabla v \in L^2(\Omega) \right\}
+		\]
+		Functions in $H^1$ are in $L^2$ and have first derivatives that are also in $L^2$.
+	\end{block}
+
+	\begin{block}{Definition 1.3: The space $H^1_0(\Omega)$}
+		\[
+			H^1_0(\Omega) = \left\{ v \in H^1(\Omega) \;\middle|\; v|_{\partial\Omega} = 0 \right\}
+		\]
+		$H^1$ functions that vanish on the boundary: homogeneous Dirichlet boundary conditions are built into the space.
+	\end{block}
+\end{frame}
+
+
+\begin{frame}[t]{1.3 Function Spaces (continued)}
+	\adjustbox{max width=\linewidth, max height=0.8\textheight, center}{%
+		\input{fig_function_spaces.tex}%
+	}
+\end{frame}
+
+
+
+\begin{frame}[t]{1.3 Why $H^1$ and not $C^1$?}
+	\begin{alertblock}{Why $H^1$ and not $C^1$ (smooth functions)?}
+		Physical solutions can have kinks at material interfaces. $H^1$ is large enough to contain these and still guarantee finite energy $\int_\Omega \abs{\nabla v}^2\dd{x} < \infty$. $L^2$ alone is too large: derivatives may not exist. $C^1$ is too restrictive: it excludes valid physical solutions.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{1.4 Trial Space, Test Space, and the Weighted Residual Statement}
+	We define two spaces: the \textbf{trial space} $V$ (where we seek $\tilde{u}$, which must satisfy the boundary conditions) and the \textbf{test space} $W$ (where weight functions $w$ live).
+
+	The general weighted residual statement is:
+	\begin{equation}
+		\text{Find } \tilde{u} \in V \text{ such that } \int_\Omega w(x)\, R(x;\,\tilde{u})\dd{x} = 0 \quad \forall\, w \in W \tag{1.4}
+	\end{equation}
+
+	\begin{alertblock}{The choice of $W$ is what distinguishes the methods}
+		\begin{align*}
+			W = \{\mathbf{1}_{\Omega_k}\} & \implies \textbf{Subregion method}   \\
+			W = \{\delta(x - x_i)\}       & \implies \textbf{Collocation method} \\
+			W = V                         & \implies \textbf{Galerkin method}
+		\end{align*}
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 1}
+	\begin{exampleblock}{Check Question 1}
+		If $w(x) = \delta(x - x_i)$, what does equation (1.4) reduce to? What is this enforcing, geometrically speaking?
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 1: Answer}
+	By the Dirac delta sifting property:
+	\[
+		\int_\Omega \delta(x - x_i)\, R(x;\,\tilde{u})\dd{x} = R(x_i;\,\tilde{u}) = 0
+	\]
+	This enforces the residual to be \emph{exactly zero} at each collocation point $x_i$. Geometrically, we are pinning the residual to zero at a finite set of chosen points.
+\end{frame}
+
+%==========================================================
+\section{Classical Weighted Residual Methods}
+%==========================================================
+
+\begin{frame}[t]{2.1 Approximation Setup (common to all methods)}
+	We approximate $u$ using a finite linear combination of basis functions $\{\phi_j\}_{j=1}^N$:
+	\begin{equation}
+		\tilde{u}(x) = \sum_{j=1}^N c_j\, \phi_j(x) \tag{2.1}
+	\end{equation}
+	where $c_j \in \mathbb{R}$ are the unknown coefficients we want to determine, and $\phi_j \in V$ are prescribed basis functions satisfying the boundary conditions.
+\end{frame}
+
+\begin{frame}[t]{2.1 Approximation Setup (continued)}
+	Substituting into (1.3), the residual becomes:
+	\begin{equation}
+		R(x;\,\tilde{u}) = \mathcal{L}\!\qty[\sum_{j=1}^N c_j\,\phi_j]\!(x) - f(x) = \sum_{j=1}^N c_j\,\mathcal{L}[\phi_j](x) - f(x) \tag{2.2}
+	\end{equation}
+
+	\begin{alertblock}{Key Insight}
+		The last equality uses \textbf{linearity of $\mathcal{L}$}, which holds for all methods in this section. Keep this assumption in mind: nonlinear operators will complicate things later.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{2.2 The Subregion (Subdomain) Method}
+	Partition $\Omega$ into $N$ non-overlapping subdomains $\Omega_1, \Omega_2, \ldots, \Omega_N$ such that $\bigcup_k \Omega_k = \Omega$.
+
+	The test functions are characteristic (indicator) functions:
+	\[
+		w_k(x) = \mathbf{1}_{\Omega_k}(x) = \begin{cases} 1 & x \in \Omega_k \\ 0 & \text{otherwise} \end{cases}
+	\]
+	The weighted residual condition (1.4) for each subdomain $\Omega_k$ becomes:
+	\begin{equation}
+		\int_{\Omega_k} R(x;\,\tilde{u})\dd{x} = 0, \quad k = 1, 2, \ldots, N \tag{2.3}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{2.2 The Subregion Method (continued)}
+	Substituting (2.2):
+	\begin{equation}
+		\sum_{j=1}^N c_j \int_{\Omega_k} \mathcal{L}[\phi_j](x)\dd{x} = \int_{\Omega_k} f(x)\dd{x}, \quad k = 1, \ldots, N \tag{2.4}
+	\end{equation}
+	This is a linear system $\mathbf{A}\mathbf{c} = \mathbf{b}$ with:
+	\begin{equation}
+		A_{kj} = \int_{\Omega_k} \mathcal{L}[\phi_j](x)\dd{x}, \qquad b_k = \int_{\Omega_k} f(x)\dd{x} \tag{2.5}
+	\end{equation}
+
+	\begin{alertblock}{Geometric meaning}
+		The average of the residual over each subdomain is zero. The residual can still be nonzero locally: it just cancels out in the integral over each $\Omega_k$.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{2.3 The Collocation Method}
+	Choose $N$ distinct collocation points $\{x_1, x_2, \ldots, x_N\} \subset \Omega$.
+
+	The test functions are Dirac deltas:
+	\[
+		w_k(x) = \delta(x - x_k)
+	\]
+	From the sifting property, condition (1.4) gives:
+	\begin{equation}
+		R(x_k;\,\tilde{u}) = 0, \quad k = 1, 2, \ldots, N \tag{2.6}
+	\end{equation}
+	Substituting (2.2):
+	\begin{equation}
+		\sum_{j=1}^N c_j\, \mathcal{L}[\phi_j](x_k) = f(x_k), \quad k = 1, \ldots, N \tag{2.7}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{2.3 The Collocation Method (continued)}
+	Again a linear system $\mathbf{A}\mathbf{c} = \mathbf{b}$ with:
+	\begin{equation}
+		A_{kj} = \mathcal{L}[\phi_j](x_k), \qquad b_k = f(x_k) \tag{2.8}
+	\end{equation}
+
+	\begin{alertblock}{Requirement}
+		$\tilde{u}$ must be smooth enough for $\mathcal{L}[\tilde{u}](x_k)$ to be well-defined pointwise. For $\mathcal{L} = -\nabla^2$, we need $\tilde{u} \in C^2(\Omega)$, which is stronger than $H^1$. This is why the choice of basis functions matters.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{2.4 The Galerkin Method}
+	Here the test space equals the trial space: $W = V$. We take $w = \phi_i$ for each $i = 1, \ldots, N$. Condition (1.4) becomes:
+	\begin{equation}
+		\int_\Omega \phi_i(x)\, R(x;\,\tilde{u})\dd{x} = 0, \quad i = 1, 2, \ldots, N \tag{2.9}
+	\end{equation}
+	Substituting (2.2):
+	\begin{equation}
+		\sum_{j=1}^N c_j \int_\Omega \phi_i(x)\, \mathcal{L}[\phi_j](x)\dd{x} = \int_\Omega \phi_i(x)\, f(x)\dd{x} \tag{2.10}
+	\end{equation}
+	Again a linear system $\mathbf{A}\mathbf{c} = \mathbf{b}$ with:
+	\begin{equation}
+		A_{ij} = \int_\Omega \phi_i(x)\, \mathcal{L}[\phi_j](x)\dd{x}, \qquad b_i = \int_\Omega \phi_i(x)\, f(x)\dd{x} \tag{2.11}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{Comparing the Three Methods}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_wr_methods.tex}
+\end{frame}
+
+\begin{frame}[t]{2.4 The Galerkin Method: Weak Form}
+	For self-adjoint operators (e.g., $\mathcal{L} = -\nabla^2$), one typically integrates by parts to reduce regularity requirements. This gives the \textbf{weak form}, which only requires $\tilde{u} \in H^1_0(\Omega)$ instead of $C^2$:
+	\begin{equation}
+		\int_\Omega \nabla\phi_i \cdot \nabla\tilde{u}\dd{x} = \int_\Omega \phi_i\, f\dd{x} \tag{2.12}
+	\end{equation}
+
+	\begin{alertblock}{Assumptions for (2.12)}
+		$\mathcal{L} = -\nabla^2$ (Poisson), homogeneous Dirichlet BCs ($g = 0$) so the boundary term from integration by parts vanishes, and $\phi_i \in H^1_0(\Omega)$.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{2.4 The Galerkin Method: Why It Matters}
+	\begin{alertblock}{This is the most important method}
+		The Galerkin weak form is the foundation of the Finite Element Method, and, as we will see, the residual term in PINNs is a collocation-type condition, while the structure of the loss function echoes the Galerkin inner product.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 2}
+	\begin{exampleblock}{Check Question 2}
+		Look at equations (2.5), (2.8), and (2.11). All three methods produce a linear system $\mathbf{A}\mathbf{c} = \mathbf{b}$.
+
+		\medskip
+		\textbf{(a)} What is the fundamental difference in how $A_{kj}$ is constructed across the three methods?
+
+		\textbf{(b)} Which method requires the highest regularity on $\tilde{u}$, and why?
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 2: Answer}
+	\textbf{(a)} In the subregion method, $A_{kj}$ is an integral of $\mathcal{L}[\phi_j]$ over a subdomain $\Omega_k$. In the collocation method, $A_{kj}$ is a pointwise evaluation $\mathcal{L}[\phi_j](x_k)$, with no integration. In the Galerkin method, $A_{ij}$ is a weighted integral of $\mathcal{L}[\phi_j]$ against the test function $\phi_i$ over the entire domain $\Omega$.
+
+	\medskip
+	\textbf{(b)} The collocation method requires the highest regularity. Since $\mathcal{L}[\tilde{u}]$ must be evaluated pointwise, all derivatives in $\mathcal{L}$ must exist classically. For $\mathcal{L} = -\nabla^2$, this demands $\tilde{u} \in C^2(\Omega)$. The Galerkin weak form, by contrast, only needs $\tilde{u} \in H^1_0(\Omega)$.
+\end{frame}
+
+\begin{frame}[t]{Check Question 2: Regularity Ranking}
+	\begin{alertblock}{Regularity ranking}
+		\[
+			C^2(\Omega) \;\subset\; H^1(\Omega) \;\subset\; L^2(\Omega)
+		\]
+		Collocation needs $C^2$ (strongest). Subregion needs $\mathcal{L}[\tilde{u}] \in L^1(\Omega_k)$ (integrable over subdomains). Galerkin in weak form needs only $H^1_0$ (weakest): integration by parts trades regularity on $\tilde{u}$ for regularity on $\phi_i$.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{Regularity of Functions}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_regularity.tex}
+\end{frame}
+
+\begin{frame}[t]{Regularity of FEM Basis Functions}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_fem_basis.tex}
+\end{frame}
+
+%==========================================================
+\section{From Classical Bases to Neural Networks}
+%==========================================================
+
+\begin{frame}[t]{3.1 The Classical Approximation Revisited}
+	In Section 2, our approximation was:
+	\begin{equation}
+		\tilde{u}(x) = \sum_{j=1}^N c_j\,\phi_j(x) \tag{2.1, restated}
+	\end{equation}
+	This is \textbf{linear in the parameters} $c_j$. The basis functions $\phi_j$ are fixed and chosen a priori (polynomials, piecewise linear hat functions, trigonometric functions, etc.).
+
+	Two consequences:
+	\begin{enumerate}
+		\item[(a)] The weighted residual equation always produces a \textbf{linear system} $\mathbf{A}\mathbf{c} = \mathbf{b}$.
+		\item[(b)] The quality of the approximation depends entirely on how well the fixed basis $\{\phi_j\}$ can represent $u$: this is the \textbf{approximation power} of the space $V^h = \text{span}\{\phi_1, \ldots, \phi_N\}$.
+	\end{enumerate}
+\end{frame}
+
+\begin{frame}[t]{3.1 The Fundamental Limitation}
+	\begin{alertblock}{The fundamental limitation}
+		For complex geometries or high-dimensional problems ($n \gg 3$), constructing good basis functions and meshes becomes extremely expensive or intractable. This is the \textbf{curse of dimensionality} for classical methods.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{3.2 Neural Network as a Universal Approximator}
+	Now replace the linear combination with a neural network. Define:
+	\begin{equation}
+		u_\theta(x) = \mathcal{N}(x;\,\theta) \tag{3.1}
+	\end{equation}
+	where $\theta \in \mathbb{R}^p$ collects all weights and biases, and $\mathcal{N}$ is the network architecture (e.g., a feedforward multilayer perceptron).
+
+	For a single hidden layer with $m$ neurons and activation $\sigma$:
+	\begin{equation}
+		u_\theta(x) = \sum_{k=1}^m \alpha_k\,\sigma\!\qty(\sum_{i=1}^n w_{ki}\,x_i + b_k) + \beta \tag{3.2}
+	\end{equation}
+	where $\theta = \{\alpha_k,\, w_{ki},\, b_k,\, \beta\}$.
+\end{frame}
+
+\begin{frame}[t]{3.2 Critical Difference from (2.1)}
+	\begin{alertblock}{Critical difference from (2.1)}
+		The approximation $u_\theta$ is \textbf{nonlinear in the parameters} $\theta$. The ``basis functions'' are no longer fixed: they are learned during training. This is what gives neural networks their flexibility, but it also means we can no longer solve a linear system. We must \textbf{optimize}.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{3.3 Function Space of Neural Networks}
+	The set of all functions representable by a given architecture forms:
+	\begin{equation}
+		\mathcal{F}_\theta = \left\{ \mathcal{N}(\cdot\,;\,\theta) \;\middle|\; \theta \in \mathbb{R}^p \right\} \tag{3.3}
+	\end{equation}
+	This is \textbf{not} a linear subspace: it is a nonlinear manifold in function space.
+
+	However, the \textbf{Universal Approximation Theorem} (Cybenko 1989, Hornik 1991) guarantees:
+
+	\begin{block}{Theorem 3.1: Universal Approximation}
+		For any $f \in C(\bar{\Omega})$ and any $\varepsilon > 0$, there exists a network $u_\theta$ with one hidden layer such that:
+		\begin{equation}
+			\sup_{x \in \bar{\Omega}} \abs{u_\theta(x) - f(x)} < \varepsilon \tag{3.4}
+		\end{equation}
+	\end{block}
+\end{frame}
+
+\begin{frame}[t]{3.3 What the Theorem Says and Does Not Say}
+	\begin{alertblock}{What this says}
+		Neural networks are dense in $C(\bar{\Omega})$. They can approximate any continuous function to arbitrary accuracy, given enough neurons.
+	\end{alertblock}
+
+	\begin{alertblock}{What this does NOT say}
+		It says nothing about how many neurons you need, how to find $\theta$, or whether gradient descent will converge.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{3.4 Regularity of Neural Networks}
+	If the activation function $\sigma$ is smooth (e.g., $\sigma = \tanh$, sigmoid, softplus), then:
+	\begin{equation}
+		u_\theta \in C^\infty(\Omega) \tag{3.5}
+	\end{equation}
+	because $u_\theta$ is a composition of smooth maps. All derivatives exist and can be computed via \textbf{automatic differentiation}.
+
+	\begin{alertblock}{This is why neural networks + collocation is natural}
+		Recall that collocation requires $C^2$. Neural networks with smooth activations give $C^\infty$ for free. No mesh, no element construction: just evaluate $\mathcal{L}[u_\theta](x_k)$ at any point using autodiff.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{3.4 Warning: ReLU}
+	\begin{alertblock}{Warning}
+		ReLU activations give $u_\theta \in C^0$ only (not even $C^1$). This is problematic for PDE-based methods. That is why PINNs typically use $\tanh$, $\sin$, or other smooth activations.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 3}
+	\begin{exampleblock}{Check Question 3}
+		In the classical setting (2.1), the approximation is linear in $c_j$, and the weighted residual produces $\mathbf{A}\mathbf{c} = \mathbf{b}$.
+
+		With the neural network approximation (3.1), we still write the residual $R(x;\,u_\theta) = \mathcal{L}[u_\theta](x) - f(x)$.
+
+		\medskip
+		\textbf{(a)} Can we still write a linear system $\mathbf{A}\boldsymbol{\theta} = \mathbf{b}$? Why or why not?
+
+		\textbf{(b)} If not, what replaces the linear system as the mechanism to find $\theta$?
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 3: Answer}
+	\textbf{(a)} No. Since $u_\theta$ is nonlinear in $\theta$, the residual $R(x;\,u_\theta) = \mathcal{L}[u_\theta](x) - f(x)$ is a nonlinear function of $\theta$. We cannot factor it as $\mathbf{A}\boldsymbol{\theta} - \mathbf{b}$. The linearity that gave us equation (2.2) relied on $\tilde{u}$ being a linear combination of fixed basis functions: that structure is gone.
+
+	\medskip
+	\textbf{(b)} We replace the linear solve with \textbf{optimization}. We define a scalar loss function $\mathcal{J}(\theta)$ that measures how large the residual is, and minimize it via gradient-based methods (gradient descent, Adam, L-BFGS, etc.) using gradients computed by automatic differentiation.
+\end{frame}
+
+%==========================================================
+\section{Physics-Informed Neural Networks (PINNs)}
+%==========================================================
+
+\begin{frame}[t]{4.1 The Core Idea}
+	PINNs combine the neural network approximation of Section 3 with the collocation philosophy of Section 2.3. The key move: instead of solving $R(x_k;\,u_\theta) = 0$ as a nonlinear system, we \textbf{minimize} the squared residual over a set of collocation points.
+
+	Consider the boundary value problem from Section 1:
+	\[
+		\mathcal{L}[u] = f \quad \text{in } \Omega, \qquad u = g \quad \text{on } \partial\Omega
+	\]
+	We represent the solution by a neural network $u_\theta(x) = \mathcal{N}(x;\,\theta)$ and define the \textbf{PDE residual} at any point $x \in \Omega$:
+	\begin{equation}
+		R(x;\,\theta) = \mathcal{L}[u_\theta](x) - f(x) \tag{4.1}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{4.1 The Core Idea (continued)}
+	and the \textbf{boundary residual} at any point $x \in \partial\Omega$:
+	\begin{equation}
+		R_{\partial\Omega}(x;\,\theta) = u_\theta(x) - g(x) \tag{4.2}
+	\end{equation}
+
+	\begin{alertblock}{Crucial difference from classical collocation}
+		In (2.6), we enforced $R = 0$ exactly at each point, giving an $N \times N$ system. Here we do \emph{not} enforce exact zeros: we minimize the residual in a least-squares sense over a (possibly very large) set of points. This turns a hard constraint into a soft penalty.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{4.2 The PINN Loss Function}
+	Sample two sets of collocation points:
+	\begin{enumerate}
+		\item[(i)] Interior points: $\{x_r^{(i)}\}_{i=1}^{N_r} \subset \Omega$ (for the PDE residual)
+		\item[(ii)] Boundary points: $\{x_b^{(i)}\}_{i=1}^{N_b} \subset \partial\Omega$ (for the boundary condition)
+	\end{enumerate}
+	Define the component losses:
+	\begin{equation}
+		\mathcal{J}_r(\theta) = \frac{1}{N_r} \sum_{i=1}^{N_r} \abs{ R\!\qty(x_r^{(i)};\,\theta) }^2 = \frac{1}{N_r} \sum_{i=1}^{N_r} \abs{ \mathcal{L}[u_\theta]\!\qty(x_r^{(i)}) - f\!\qty(x_r^{(i)}) }^2 \tag{4.3}
+	\end{equation}
+	\begin{equation}
+		\mathcal{J}_b(\theta) = \frac{1}{N_b} \sum_{i=1}^{N_b} \abs{ u_\theta\!\qty(x_b^{(i)}) - g\!\qty(x_b^{(i)}) }^2 \tag{4.4}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{4.2 The PINN Loss Function (continued)}
+	The total PINN loss is:
+	\begin{equation}
+		\mathcal{J}(\theta) = \lambda_r\,\mathcal{J}_r(\theta) + \lambda_b\,\mathcal{J}_b(\theta) \tag{4.5}
+	\end{equation}
+	where $\lambda_r, \lambda_b > 0$ are weighting hyperparameters that balance PDE fidelity against boundary satisfaction.
+
+	\begin{alertblock}{Connection to weighted residuals}
+		Equation (4.3) is a \emph{Monte Carlo discretization} of the $L^2$ norm of the residual:
+		\[
+			\mathcal{J}_r(\theta) \approx \frac{1}{\abs{\Omega}} \int_\Omega \abs{R(x;\,\theta)}^2\dd{x} = \frac{1}{\abs{\Omega}}\,\norm{R}_{L^2(\Omega)}^2
+		\]
+		So PINNs can be interpreted as a \textbf{least-squares} method (minimizing the $L^2$ residual norm) implemented via \textbf{collocation} (pointwise evaluation). It inherits features of both frameworks.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{4.3 The Training Problem}
+	The PINN training problem is:
+	\begin{equation}
+		\theta^* = \arg\min_{\theta \in \mathbb{R}^p} \mathcal{J}(\theta) \tag{4.6}
+	\end{equation}
+	This is a \textbf{nonconvex optimization} problem in $\mathbb{R}^p$, where $p$ can be $10^4$ to $10^7$ depending on the network size. We solve it iteratively via gradient descent:
+	\begin{equation}
+		\theta^{(k+1)} = \theta^{(k)} - \eta\,\nabla_\theta \mathcal{J}(\theta^{(k)}) \tag{4.7}
+	\end{equation}
+	where $\eta > 0$ is the learning rate. In practice, variants such as Adam or L-BFGS are used.
+\end{frame}
+
+\begin{frame}[t]{4.3 The Training Problem: Gradients}
+	The gradient $\nabla_\theta \mathcal{J}$ requires differentiating through the PDE operator $\mathcal{L}$. By the chain rule, for a single collocation point $x_r$:
+	\begin{equation}
+		\nabla_\theta \abs{R(x_r;\,\theta)}^2 = 2\,R(x_r;\,\theta)\;\nabla_\theta\!\qty[\mathcal{L}[u_\theta](x_r)] \tag{4.8}
+	\end{equation}
+	The term $\nabla_\theta[\mathcal{L}[u_\theta](x_r)]$ involves \textbf{second-order derivatives}: first, spatial derivatives of $u_\theta$ (to evaluate $\mathcal{L}$), and then parameter derivatives of the result (to compute the gradient). This is handled by \textbf{automatic differentiation}, specifically by differentiating through the computational graph of $u_\theta$.
+\end{frame}
+
+\begin{frame}[t]{4.3 The Autodiff Pipeline for PINNs}
+	\begin{enumerate}
+		\item Forward pass: evaluate $u_\theta(x)$
+		\item Spatial derivatives: compute $\nabla_x u_\theta$, $\nabla_x^2 u_\theta$, etc. via autodiff w.r.t.\ $x$
+		\item Assemble residual: $R = \mathcal{L}[u_\theta] - f$
+		\item Loss: $\mathcal{J} = \frac{1}{N_r}\sum \abs{R}^2 + \ldots$
+		\item Parameter gradient: $\nabla_\theta \mathcal{J}$ via autodiff w.r.t.\ $\theta$ (backpropagation)
+	\end{enumerate}
+
+	\medskip
+	\begin{alertblock}{Key Insight}
+		Steps 2 and 5 are \emph{both} automatic differentiation, but with respect to \emph{different variables} ($x$ vs.\ $\theta$). This double use of autodiff is the computational backbone of PINNs.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{4.4 Incorporating Data (the ``Informed'' Part)}
+	One of the strengths of PINNs is the ability to fuse physics (the PDE) with observational data. Suppose we have $N_d$ measurements $\{(x_d^{(i)},\, u_d^{(i)})\}_{i=1}^{N_d}$ of the true solution. We add a data-fidelity term:
+	\begin{equation}
+		\mathcal{J}_d(\theta) = \frac{1}{N_d} \sum_{i=1}^{N_d} \abs{ u_\theta\!\qty(x_d^{(i)}) - u_d^{(i)} }^2 \tag{4.9}
+	\end{equation}
+	The full PINN loss becomes:
+	\begin{equation}
+		\mathcal{J}(\theta) = \lambda_r\,\mathcal{J}_r(\theta) + \lambda_b\,\mathcal{J}_b(\theta) + \lambda_d\,\mathcal{J}_d(\theta) \tag{4.10}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{4.4 Why This Is Unique}
+	\begin{alertblock}{This is what makes PINNs unique in the weighted residual landscape}
+		Classical methods (subregion, collocation, Galerkin) are purely physics-driven: they only use the PDE. PINNs can simultaneously satisfy the PDE, match boundary conditions, and fit experimental data, all in a single optimization. This enables \textbf{inverse problems}: if some parameters of $\mathcal{L}$ are unknown, they can be included in $\theta$ and learned from data.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{4.5 Function Space and Well-Posedness Considerations}
+	Recall from Section 3.3 that the neural network hypothesis class $\mathcal{F}_\theta$ is a nonlinear manifold, not a linear subspace. This has important consequences:
+
+	\medskip
+	\textbf{(a) No guaranteed convergence:} The loss landscape is nonconvex. Gradient descent can get trapped in local minima or saddle points. The quality of the solution depends on initialization, architecture, optimizer, and learning rate schedule.
+
+	\medskip
+	\textbf{(b) Regularity is controlled by architecture:} With smooth activations ($\tanh$, $\sin$), $u_\theta \in C^\infty$. But the effective approximation quality depends on width, depth, and the spectral bias of the network (tendency to learn low-frequency components first).
+\end{frame}
+
+\begin{frame}[t]{The Full PINN Workflow}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_pinn_workflow.tex}
+\end{frame}
+
+\begin{frame}[t]{4.5 Summary: PINNs as a Weighted Residual Method}
+	\begin{itemize}
+		\item \textbf{Trial space:} $\mathcal{F}_\theta$ (neural network manifold, nonlinear in $\theta$)
+		\item \textbf{Test functions:} Dirac deltas at collocation points (collocation philosophy)
+		\item \textbf{Residual enforcement:} soft (least-squares minimization), not hard ($R = 0$ exactly)
+		\item \textbf{Regularity:} $C^\infty$ with smooth activations, so the collocation requirement is satisfied automatically
+		\item \textbf{Solution method:} nonconvex optimization via gradient descent + autodiff
+		\item \textbf{Unique feature:} data fusion via $\mathcal{J}_d$, which enables inverse problems
+	\end{itemize}
+\end{frame}
+
+\begin{frame}[t]{4.6 Summary Table: From Classical to PINNs}
+	\centering
+	\resizebox{\linewidth}{!}{%
+		\begin{tabular}{@{}lllll@{}}
+			\toprule
+			                   & \textbf{Subregion}      & \textbf{Collocation} & \textbf{Galerkin}   & \textbf{PINNs}                   \\
+			\midrule
+			Test functions $W$ & $\mathbf{1}_{\Omega_k}$ & $\delta(x - x_k)$    & $\phi_i \in V$      & $\delta(x - x_r^{(i)})$          \\
+			Trial space        & $V^h$ (linear)          & $V^h$ (linear)       & $V^h$ (linear)      & $\mathcal{F}_\theta$ (nonlinear) \\
+			Regularity needed  & $L^1_{\text{loc}}$      & $C^2$                & $H^1_0$ (weak form) & $C^2$ (have $C^\infty$)          \\
+			Enforcement        & $R = 0$ (integral)      & $R = 0$ (pointwise)  & $R = 0$ (weighted)  & $\norm{R}^2 \to \min$ (soft)     \\
+			Solve method       & Linear system           & Linear system        & Linear system       & Gradient descent                 \\
+			Data fusion        & No                      & No                   & No                  & Yes ($\mathcal{J}_d$)            \\
+			\bottomrule
+		\end{tabular}}
+\end{frame}
+
+\begin{frame}[t]{Check Question 4}
+	\begin{exampleblock}{Check Question 4}
+		Consider the PINN loss (4.10) with all three terms. Suppose you set $\lambda_r = 0$ (turn off the PDE residual) and keep $\lambda_b > 0$, $\lambda_d > 0$.
+
+		\medskip
+		\textbf{(a)} What kind of problem does this reduce to? Is it still ``physics-informed''?
+
+		\medskip
+		\textbf{(b)} Now suppose instead you set $\lambda_d = 0$ (no data) and keep $\lambda_r > 0$, $\lambda_b > 0$. How does this compare to classical collocation from Section 2.3?
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 4: Answer}
+	\textbf{(a)} With $\lambda_r = 0$, the PDE is completely absent from the loss. What remains is boundary matching ($\mathcal{J}_b$) and data fitting ($\mathcal{J}_d$). This is \textbf{pure data fitting / interpolation}: the network learns to pass through the data and satisfy boundary values, but has no knowledge of the governing physics. It is no longer ``physics-informed.''
+
+	\medskip
+	\textbf{(b)} With $\lambda_d = 0$, we have $\mathcal{J} = \lambda_r\,\mathcal{J}_r + \lambda_b\,\mathcal{J}_b$, which is the \textbf{same structure as classical collocation but with two key differences}: (i) the trial space is a nonlinear neural network manifold $\mathcal{F}_\theta$ instead of a linear span, and (ii) enforcement is \emph{soft} (minimize $\abs{R}^2$) rather than \emph{hard} ($R = 0$ exactly). This is the ``vanilla'' PINN: a neural-network collocation method with least-squares residual minimization.
+\end{frame}
+
+%==========================================================
+\section{Neural Operators}
+%==========================================================
+
+\begin{frame}[t]{5.1 Motivation: From Functions to Operators}
+	In Sections 1 to 4, we always solved \textbf{one instance} of a PDE: given a specific $f$ and $g$, find the corresponding $u$. If $f$ changes, we must retrain the entire PINN from scratch.
+
+	In many applications (design optimization, uncertainty quantification, real-time control) we need to solve the \emph{same PDE} for \emph{many different} inputs $f$. The natural mathematical object is the \textbf{solution operator}:
+	\begin{equation}
+		\mathcal{G}: f \mapsto u, \qquad \text{where } \mathcal{L}[u] = f \text{ in } \Omega,\; u = g \text{ on } \partial\Omega \tag{5.1}
+	\end{equation}
+	The operator $\mathcal{G}$ maps an \textbf{input function} $f$ (the forcing) to an \textbf{output function} $u$ (the solution). It acts between \emph{function spaces}, not between finite-dimensional vectors.
+\end{frame}
+
+\begin{frame}[t]{5.1 The Paradigm Shift}
+	\begin{alertblock}{The paradigm shift}
+		\begin{itemize}
+			\item PINNs learn a \emph{function}: $u_\theta : \mathbb{R}^n \to \mathbb{R}$ (one input $f$ at a time)
+			\item Neural operators learn an \emph{operator}: $\mathcal{G}_\theta : \mathcal{A} \to \mathcal{U}$ (all inputs $f$ simultaneously)
+		\end{itemize}
+	\end{alertblock}
+
+	Once trained, a neural operator produces the solution for a \emph{new} $f$ in a single forward pass: no retraining, no optimization loop, no collocation. This is orders of magnitude faster at inference time.
+\end{frame}
+
+\begin{frame}[t]{5.2 The Operator Learning Problem}
+	Let $\mathcal{A}$ and $\mathcal{U}$ be Banach spaces of functions (e.g., $\mathcal{A} = L^2(\Omega)$ for the input forcing, $\mathcal{U} = H^1_0(\Omega)$ for the solution). The true solution operator $\mathcal{G}: \mathcal{A} \to \mathcal{U}$ is typically nonlinear and defined implicitly through the PDE.
+
+	We seek a parametric approximation:
+	\begin{equation}
+		\mathcal{G}_\theta : \mathcal{A} \to \mathcal{U}, \qquad \theta \in \mathbb{R}^p \tag{5.2}
+	\end{equation}
+	Given a training dataset of input-output pairs $\{(f^{(i)},\, u^{(i)})\}_{i=1}^{N_{\text{train}}}$ (generated by a classical solver), we train by minimizing:
+	\begin{equation}
+		\mathcal{J}(\theta) = \frac{1}{N_{\text{train}}} \sum_{i=1}^{N_{\text{train}}} \norm{ \mathcal{G}_\theta(f^{(i)}) - u^{(i)} }_{\mathcal{U}}^2 \tag{5.3}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{5.2 The Operator Learning Problem (continued)}
+	In practice, the norm $\norm{\cdot}_{\mathcal{U}}$ is approximated by evaluating on a discrete grid:
+	\begin{equation}
+		\norm{ \mathcal{G}_\theta(f^{(i)}) - u^{(i)} }_{\mathcal{U}}^2 \;\approx\; \frac{1}{M} \sum_{j=1}^{M} \abs{ \mathcal{G}_\theta(f^{(i)})(x_j) - u^{(i)}(x_j) }^2 \tag{5.4}
+	\end{equation}
+
+	\begin{alertblock}{Key distinction from PINNs}
+		The training data here consists of \emph{solved PDE instances} (input-output function pairs), not just scattered measurements. You need a classical solver (FEM, spectral, finite difference) to generate the training set. The neural operator then \textbf{amortizes} the cost of the solver across all future queries.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{5.3 The Universal Approximation Theorem for Operators}
+	The theoretical foundation for neural operators comes from a generalization of the universal approximation theorem to operators.
+
+	\begin{block}{Theorem 5.1: Universal Approximation for Operators (Chen \& Chen, 1995)}
+		Let $\mathcal{G}: \mathcal{A} \to \mathcal{U}$ be a continuous (nonlinear) operator between Banach spaces, where $\mathcal{A}$ is a compact subset of $C(\bar{\Omega}_{\text{in}})$ and $\mathcal{U} \subset C(\bar{\Omega}_{\text{out}})$. Then for any $\varepsilon > 0$, there exists a neural network-based operator $\mathcal{G}_\theta$ such that:
+		\begin{equation}
+			\sup_{f \in \mathcal{A}} \sup_{y \in \bar{\Omega}_{\text{out}}} \abs{ \mathcal{G}_\theta(f)(y) - \mathcal{G}(f)(y) } < \varepsilon \tag{5.5}
+		\end{equation}
+	\end{block}
+\end{frame}
+
+\begin{frame}[t]{5.3 Contrast with Theorem 3.1}
+	\begin{alertblock}{Contrast with Theorem 3.1}
+		The classical universal approximation theorem says a NN can approximate any \emph{function} $f: \mathbb{R}^n \to \mathbb{R}$. Theorem 5.1 says a NN-based architecture can approximate any continuous \emph{operator} $\mathcal{G}: \mathcal{A} \to \mathcal{U}$ (mapping functions to functions). This is a much stronger statement: it operates in infinite-dimensional spaces.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{5.4 DeepONet: The Branch-Trunk Architecture}
+	The \textbf{Deep Operator Network} (DeepONet, Lu et al.\ 2021) is a direct realization of Theorem 5.1. It decomposes the operator into two sub-networks:
+
+	\medskip
+	\textbf{Branch network} $\mathbf{b}_\theta$: encodes the input function $f$. The input function is evaluated at $m$ fixed sensor locations $\{\xi_1, \ldots, \xi_m\} \subset \Omega$:
+	\begin{equation}
+		\text{Input to branch:} \quad \bigl[f(\xi_1),\, f(\xi_2),\, \ldots,\, f(\xi_m)\bigr] \in \mathbb{R}^m \tag{5.6}
+	\end{equation}
+	\textbf{Trunk network} $\mathbf{t}_\theta$: encodes the output query location $y \in \Omega$.
+\end{frame}
+
+\begin{frame}[t]{5.4 DeepONet (continued)}
+	Both networks output vectors of the same dimension $r$. The operator evaluation is:
+	\begin{equation}
+		\mathcal{G}_\theta(f)(y) = \sum_{k=1}^{r} b_k\!\qty(f(\xi_1), \ldots, f(\xi_m))\; t_k(y) + b_0 \tag{5.7}
+	\end{equation}
+	or in compact notation:
+	\begin{equation}
+		\mathcal{G}_\theta(f)(y) = \mathbf{b}_\theta\!\qty(\mathbf{f}_{\text{sensors}}) \cdot \mathbf{t}_\theta(y) + b_0 \tag{5.8}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{5.4 Structure of DeepONet: Compare with (2.1)}
+	\textbf{Classical:} $\tilde{u}(x) = \sum_{j=1}^N c_j\,\phi_j(x)$: fixed coefficients $c_j$, fixed basis $\phi_j$
+
+	\medskip
+	\textbf{DeepONet:} $\mathcal{G}_\theta(f)(y) = \sum_{k=1}^r b_k(f)\;t_k(y) + b_0$: coefficients $b_k$ \emph{depend on $f$} (learned by the branch), basis $t_k$ is \emph{also learned} (by the trunk).
+
+	\medskip
+	\begin{alertblock}{Key Insight}
+		This is a \textbf{nonlinear generalization} of a basis expansion where both the coefficients and the basis functions are adaptive.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{5.5 Fourier Neural Operator (FNO)}
+	The \textbf{Fourier Neural Operator} (Li et al.\ 2021) takes a different approach: instead of separating branch and trunk, it processes the input function through layers that mix information in \textbf{Fourier space}.
+
+	Let $v^{(\ell)}(x)$ be the hidden representation at layer $\ell$. Each FNO layer applies:
+	\begin{equation}
+		v^{(\ell+1)}(x) = \sigma\!\qty( W^{(\ell)}\,v^{(\ell)}(x) + \qty(\mathcal{K}^{(\ell)} v^{(\ell)})\!(x) + b^{(\ell)} ) \tag{5.9}
+	\end{equation}
+	where $W^{(\ell)}$ is a pointwise linear transformation and $\mathcal{K}^{(\ell)}$ is an \textbf{integral kernel operator} implemented via the Fourier transform:
+	\begin{equation}
+		\qty(\mathcal{K}^{(\ell)} v^{(\ell)})\!(x) = \mathcal{F}^{-1}\!\qty[ R^{(\ell)} \cdot \mathcal{F}\!\qty[v^{(\ell)}] ]\!(x) \tag{5.10}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{5.5 Fourier Neural Operator (continued)}
+	Here $\mathcal{F}$ and $\mathcal{F}^{-1}$ are the Fourier and inverse Fourier transforms (implemented via FFT), and $R^{(\ell)}$ holds a learnable $d_v \times d_v$ complex matrix for each retained Fourier mode, truncated at $k_{\max}$ modes per dimension ($R^{(\ell)} \in \mathbb{C}^{d_v \times d_v \times k_{\max}}$ in 1D).
+
+	\medskip
+	\begin{alertblock}{Why Fourier space?}
+		The integral kernel $\mathcal{K}$ in physical space would be $(\mathcal{K}v)(x) = \int_\Omega \kappa(x, y)\,v(y)\dd{y}$, which is expensive to evaluate ($O(M^2)$ for $M$ grid points). By the convolution theorem, if $\kappa(x,y) = \kappa(x-y)$ (translation-invariant), this becomes pointwise multiplication in Fourier space, costing $O(M \log M)$ via FFT. FNO learns the kernel directly in Fourier space, bypassing the expensive spatial integral.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{What the FNO Integral Computes}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_fno_kernel.tex}
+\end{frame}
+
+\begin{frame}[t]{5.5 Truncation at $k_{\max}$}
+	\begin{alertblock}{Truncation at $k_{\max}$}
+		Truncation acts as a spectral filter: only the lowest $k_{\max}$ modes are learned, which provides implicit regularization and controls the smoothness of the output.
+	\end{alertblock}
+\end{frame}
+
+\begin{frame}[t]{Operator Learning at a Glance}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_operator_learning.tex}
+\end{frame}
+
+\begin{frame}[t]{5.6 Comparison: PINNs vs.\ Neural Operators}
+	\centering
+	\resizebox{\linewidth}{!}{%
+		\begin{tabular}{@{}llll@{}}
+			\toprule
+			                      & \textbf{PINNs}                        & \textbf{DeepONet}                          & \textbf{FNO}                               \\
+			\midrule
+			Learns                & One function $u_\theta$               & Operator $\mathcal{G}_\theta: f \mapsto u$ & Operator $\mathcal{G}_\theta: f \mapsto u$ \\
+			Training data         & Collocation points (no solver needed) & Input-output pairs from solver             & Input-output pairs from solver             \\
+			New $f$ at inference  & Retrain from scratch                  & Single forward pass                        & Single forward pass                        \\
+			Physics enforcement   & Built into loss ($\mathcal{J}_r$)     & Through data (optional physics loss)       & Through data (optional physics loss)       \\
+			Input discretization  & Mesh-free                             & Fixed sensors $\{\xi_i\}$                  & Uniform grid (FFT)                         \\
+			Resolution invariance & Yes (continuous $x$)                  & Trunk: yes; Branch: fixed $m$              & Yes (zero-pad in Fourier space)            \\
+			Theoretical basis     & Weighted residuals + UAT              & Operator UAT (Chen \& Chen 1995)           & Operator UAT + spectral theory             \\
+			\bottomrule
+		\end{tabular}}
+\end{frame}
+
+\begin{frame}[t]{5.7 Physics-Informed Neural Operators}
+	A natural question: can we combine the operator learning framework with the physics-informed loss from PINNs? Yes, this gives \textbf{physics-informed neural operators} (PINO, Li et al.\ 2024).
+
+	The PINO loss combines data-driven and physics-driven terms:
+	\begin{equation}
+		\begin{split}
+			\mathcal{J}_{\text{PINO}}(\theta) ={} & \underbrace{\frac{1}{N_{\text{train}}} \sum_{i=1}^{N_{\text{train}}} \norm{ \mathcal{G}_\theta(f^{(i)}) - u^{(i)} }^2}_{\text{data loss (as in 5.3)}}                                                                                                           \\
+			                                      & + \lambda_r \underbrace{\frac{1}{N_{\text{train}}} \sum_{i=1}^{N_{\text{train}}} \frac{1}{N_r} \sum_{j=1}^{N_r} \abs{ \mathcal{L}\!\qty[\mathcal{G}_\theta(f^{(i)})]\!(x_j) - f^{(i)}(x_j) }^2}_{\text{PDE residual loss (collocation on the operator output)}}
+		\end{split}
+		\tag{5.11}
+	\end{equation}
+\end{frame}
+
+\begin{frame}[t]{PINO Scheme}
+	\centering
+	\vspace{-0.2em}
+	\input{fig_pino_scheme.tex}
+\end{frame}
+
+\begin{frame}[t]{5.7 PINO Closes the Loop}
+	\begin{alertblock}{PINO closes the loop}
+		It uses solver data \emph{and} the PDE residual simultaneously. The physics loss acts as a regularizer that enforces PDE consistency even for inputs $f$ not seen during training. This improves generalization and can reduce the amount of training data needed.
+	\end{alertblock}
+
+	\medskip
+	\textbf{The full picture from Section 1 to here:}
+	\[
+		\text{Weighted residuals} \to \text{Collocation} \to \text{NN approximation} \to \text{PINNs} \to \text{Neural Operators} \to \text{PINO}
+	\]
+	Each step generalizes the previous one. The residual idea from Section 1 is still present in (5.11): it never left.
+\end{frame}
+
+\begin{frame}[t]{Check Question 5}
+	\begin{exampleblock}{Check Question 5}
+		\textbf{(a)} In DeepONet (equation 5.7), the branch outputs coefficients $b_k(f)$ and the trunk outputs basis functions $t_k(y)$. Compare this structure to the classical approximation (2.1): $\tilde{u}(x) = \sum_j c_j\,\phi_j(x)$. What is fixed and what is learned in each case?
+
+		\medskip
+		\textbf{(b)} Why does FNO require a uniform grid, while DeepONet does not (for the trunk)? What property of the FFT creates this constraint?
+	\end{exampleblock}
+\end{frame}
+
+\begin{frame}[t]{Check Question 5: Answer (a)}
+	In the classical approximation (2.1), $\tilde{u}(x) = \sum_{j=1}^N c_j\,\phi_j(x)$: the basis functions $\phi_j$ are \emph{fixed} (chosen a priori, e.g., polynomials, hat functions), and the coefficients $c_j$ are \emph{fixed scalars} determined by solving the linear system. Both are independent of the input $f$; if $f$ changes, we must solve the system again to get new $c_j$.
+
+	\medskip
+	In DeepONet (5.7), $\mathcal{G}_\theta(f)(y) = \sum_{k=1}^r b_k(f)\,t_k(y) + b_0$: the trunk outputs $t_k(y)$ play the role of basis functions, but they are \emph{learned} (not chosen a priori). The branch outputs $b_k(f)$ play the role of coefficients, but they are \emph{functions of the input} $f$, so the same trained network instantly produces new coefficients for any new forcing. In summary:
+\end{frame}
+
+\begin{frame}[t]{Check Question 5: Answer (a), Summary Table}
+	\centering
+	\resizebox{\linewidth}{!}{%
+		\begin{tabular}{@{}llll@{}}
+			\toprule
+			                &  & \textbf{Classical (2.1)}                 & \textbf{DeepONet (5.7)}                     \\
+			\midrule
+			Basis functions &  & $\phi_j(x)$: fixed, chosen a priori      & $t_k(y)$: learned by trunk network          \\
+			Coefficients    &  & $c_j$: fixed scalars (from linear solve) & $b_k(f)$: depend on input $f$ (from branch) \\
+			New input $f$   &  & Must re-solve system                     & Single forward pass through branch          \\
+			\bottomrule
+		\end{tabular}}
+\end{frame}
+
+\begin{frame}[t]{Check Question 5: Answer (b)}
+	FNO requires a uniform grid because it relies on the \textbf{Fast Fourier Transform (FFT)} to implement the spectral convolution (5.10). The FFT algorithm assumes uniformly spaced samples: this is a fundamental requirement of the discrete Fourier transform, which exploits the periodicity and uniform spacing structure to achieve $O(M \log M)$ complexity. On a non-uniform grid, the FFT cannot be applied directly (one would need the NUFFT, which is more expensive and approximate).
+
+	\medskip
+	DeepONet's trunk network, by contrast, takes the query coordinate $y$ as a continuous input to a standard neural network, so it can evaluate $t_k(y)$ at \emph{any} point $y \in \Omega$, regardless of how the input $f$ was discretized. This gives the trunk full resolution invariance on the output side.
+\end{frame}
+
+\end{document}

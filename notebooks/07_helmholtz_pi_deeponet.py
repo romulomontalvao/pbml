@@ -351,7 +351,7 @@ plt.show()
 # A step evaluates the residual at 4,096 points, each with second derivatives of
 # the network, plus the network itself at 16,384 boundary points. Notebook 06
 # evaluated the network, without derivatives, at 16,384 points per step. A step
-# here takes about 1.6 times as long (wall time on a laptop CPU). The loss terms
+# here takes about 1.7 times as long (wall time on a laptop CPU). The loss terms
 # stay noisy because every step sees different forcings and points.
 #
 # ## Results on unseen forcings
@@ -388,9 +388,35 @@ ax.set_ylabel("number of test functions")
 plt.show()
 
 # %% [markdown]
-# The accuracy is comparable to that of notebook 06: a little worse on average,
-# a little better on the problem of notebook 04, from one training run each and
-# with half as many forcings per step. But this network needs no solution data:
+# How much of the mean error is luck? A different initialization, and different
+# random batches, give a different network. We train two more from other seeds,
+# exactly as above, and compare their mean errors on the same 200 test forcings.
+# This repeats the training twice, about ten more minutes; set `N_REPEATS = 0`
+# to skip it.
+
+# %%
+N_REPEATS = 0 if QUICK else 2
+
+
+def train_mean_error(key):
+    """Train a fresh physics-informed DeepONet from `key` as above; return its mean test error."""
+    key_init, key_batches = random.split(key)
+    st = TrainState.create(apply_fn=model.apply, params=model.init(key_init, q_orig, 0.0, 0.0),
+                           tx=optax.adam(lr))
+    for _ in range(NUM_STEPS):
+        key_batches, k = random.split(key_batches)
+        st, _ = train_step(st, sample_batch(k))
+    return float(rel_l2_errors(st.params, q_test, c_test).mean())
+
+
+seed_means = [float(errors.mean())] + [train_mean_error(k) for k in random.split(random.PRNGKey(0), N_REPEATS)]
+print("mean test error over initializations: " + ", ".join(f"{e:.2e}" for e in seed_means))
+
+# %% [markdown]
+# The accuracy is comparable to that of notebook 06: a little worse on average
+# (the ranges over three trainings, 2.1 to 2.8% there and 2.9 to 3.1% here, do
+# not overlap), a little better on the problem of notebook 04, with half as many
+# forcings per step. But this network needs no solution data:
 # everything it knows about $u$ comes from the equation and the boundary
 # condition. Had the data of notebook 06 come from a solver, they would have cost
 # 1,000 solves.
@@ -500,6 +526,9 @@ results = {
     "num_steps": NUM_STEPS,
     "wall_time_s": wall_time,
     "ms_per_step": 1e3 * wall_time / NUM_STEPS,
+    "err_mean_seed_min": min(seed_means),
+    "err_mean_seed_max": max(seed_means),
+    "n_seeds": len(seed_means),
     "err_mean": float(errors.mean()),
     "err_median": float(np.median(errors)),
     "err_max": float(errors.max()),

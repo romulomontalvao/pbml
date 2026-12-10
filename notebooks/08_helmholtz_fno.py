@@ -326,8 +326,36 @@ axs[0].set_ylabel("$y$")
 plt.show()
 
 # %% [markdown]
+# How much of the mean error is luck? A different initialization, and different
+# random batches, give a different network. We train two more from other seeds,
+# exactly as above, and compare their mean errors on the same 200 test forcings.
+# This repeats the training twice, about six more minutes; set `N_REPEATS = 0`
+# to skip it.
+
+# %%
+N_REPEATS = 0 if QUICK else 2
+
+
+def train_mean_error(key):
+    """Train a fresh FNO from `key` as above; return its mean test error on the training grid."""
+    key_init, key_batches = random.split(key)
+    st = TrainState.create(apply_fn=model.apply, params=model.init(key_init, q_orig, x_grid, y_grid),
+                           tx=optax.adam(lr))
+    for _ in range(NUM_STEPS):
+        key_batches, k = random.split(key_batches)
+        idx = random.randint(k, (20,), 0, N_TRAIN)
+        st, _ = train_step(st, q_train[idx], u_train[idx])
+    return float(test_error(st.params).mean())
+
+
+seed_means = [float(errors.mean())] + [train_mean_error(k) for k in random.split(random.PRNGKey(0), N_REPEATS)]
+print("mean test error over initializations: " + ", ".join(f"{e:.2e}" for e in seed_means))
+
+# %% [markdown]
 # On its training grid the FNO has the smallest error of the three operators:
-# well under 1%, compared with 2.2% for the DeepONet of notebook 06. Two caveats.
+# well under 1%, compared with 2.2% for the DeepONet of notebook 06. Over three
+# trainings the mean errors range from 0.57 to 0.67%, against 2.1 to 2.8% for the
+# DeepONet, so the ranking does not depend on the initialization. Two caveats.
 # The DeepONet's error is measured on a $101 \times 101$ grid, and the FNO's on
 # its $32 \times 32$ grid; below we will see what happens when the FNO is asked
 # for the $101 \times 101$ grid. And the comparison is not controlled: the FNO
@@ -438,6 +466,9 @@ results = {
     "num_steps": NUM_STEPS,
     "wall_time_s": wall_time,
     "ms_per_step": 1e3 * wall_time / NUM_STEPS,
+    "err_mean_seed_min": min(seed_means),
+    "err_mean_seed_max": max(seed_means),
+    "n_seeds": len(seed_means),
     "err_mean": float(errors.mean()),
     "err_median": float(np.median(errors)),
     "err_max": float(errors.max()),

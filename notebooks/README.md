@@ -26,7 +26,7 @@ uv run jupyter lab notebooks/
 ```
 
 Everything runs on a laptop CPU. Notebooks 00 to 04 take about a minute or less
-each, 06 to 08 two to five minutes, and 05 about five minutes. Each notebook can also be opened on Google Colab, where its first cell
+each, 05 about five minutes, 06 and 08 about ten minutes and 07 about fifteen (most of it repeating the training from two other initializations, which a flag switches off). Each notebook can also be opened on Google Colab, where its first cell
 installs the libraries.
 
 ## Files

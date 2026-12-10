@@ -44,7 +44,7 @@ little time, run 01, 02, 04 and 06.
 | 08 | [`helmholtz_fno`](notebooks/08_helmholtz_fno.ipynb) | A Fourier neural operator on grids, and how accurate it is on grids it was not trained on | 7.9 |
 
 Every notebook runs on a laptop CPU. Notebooks 00 to 04 take about a minute or
-less each, 06 to 08 two to five minutes, and 05 about five minutes.
+less each, 05 about five minutes, 06 and 08 about ten minutes and 07 about fifteen (most of it repeating the training from two other initializations, which a flag switches off).
 
 ![Fourier features (notebook 03): plain network and Fourier features on a high-frequency solution, and the error against the feature scale](docs/images/toy_fourier.png)
 

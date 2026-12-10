@@ -213,7 +213,8 @@ print("trainable parameters:", n_params)
 # (Section 6.2). There is no PDE residual: this network learns from data only.
 # The learning rate decays by a factor of 0.8 every 2,000 steps, to about
 # $10^{-4}$ at the end: a schedule that, unlike the one notebook 04 replaced,
-# does decay. All numbers below come from a single training run.
+# does decay. All numbers below come from this training run, except the
+# repeated trainings that follow the results.
 
 # %%
 BATCH_F, BATCH_P = 64, 256
@@ -330,8 +331,33 @@ ax.set_ylabel("number of test functions")
 plt.show()
 
 # %% [markdown]
-# A prediction takes milliseconds, but the training took minutes, about ten
-# times as long as the PINN of notebook 04, and the 1,000 training solutions had to come
+# How much of the mean error is luck? A different initialization, and different
+# random batches, give a different network. We train two more from other seeds,
+# exactly as above, and compare their mean errors on the same 200 test forcings.
+# This repeats the training twice, about six more minutes; set `N_REPEATS = 0`
+# to skip it.
+
+# %%
+N_REPEATS = 0 if QUICK else 2
+
+
+def train_mean_error(key):
+    """Train a fresh DeepONet from `key` as above; return its mean test error."""
+    key_init, key_batches = random.split(key)
+    st = TrainState.create(apply_fn=model.apply, params=model.init(key_init, q_orig, 0.0, 0.0),
+                           tx=optax.adam(lr))
+    for _ in range(NUM_STEPS):
+        key_batches, k = random.split(key_batches)
+        st, _ = train_step(st, sample_batch(k))
+    return float(rel_l2_errors(st.params, q_test, c_test).mean())
+
+
+seed_means = [float(errors.mean())] + [train_mean_error(k) for k in random.split(random.PRNGKey(0), N_REPEATS)]
+print("mean test error over initializations: " + ", ".join(f"{e:.2e}" for e in seed_means))
+
+# %% [markdown]
+# A prediction takes milliseconds, but the training took minutes, about an order
+# of magnitude longer than the PINN of notebook 04, and the 1,000 training solutions had to come
 # from somewhere. Learning an operator pays off when it is used many times
 # (Section 6.2). A classical solver can also be fast per forcing: factor the
 # discretized operator once, and each new forcing costs one back-substitution.
@@ -449,6 +475,9 @@ results = {
     "predict_time_s": predict_time,
     "predict_time_ms": 1e3 * predict_time,
     "ms_per_step": 1e3 * wall_time / NUM_STEPS,
+    "err_mean_seed_min": min(seed_means),
+    "err_mean_seed_max": max(seed_means),
+    "n_seeds": len(seed_means),
 }
 for name, key in (("cubic", "cubic"), ("higher frequency", "freq"), ("localized bump", "bump")):
     results[f"err_{key}"], results[f"err_{key}_lstsq"] = outside_errors[name]

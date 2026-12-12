@@ -1,0 +1,87 @@
+% Operator learning: what a neural operator is trained to do (example: -u'' = f on (0,1), u(0) = u(1) = 0).
+% Rows 1-3: training pairs (f^(i), u^(i)).  Row 4: a new input f* that was not in the training set.
+% Curves are EXACT solutions of the Poisson problem: for f = sum_k a_k sin(k pi x), u = sum_k a_k/(k pi)^2 sin(k pi x).
+% Every curve is rescaled to the same peak height for display. The orange "predicted" curve in row 4 is the exact
+% solution plus a small artificial error, drawn only to indicate that G_theta(f*) approximates u*.
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}
+
+\definecolor{opF}{HTML}{4C78A8}
+\definecolor{opU}{HTML}{3E9651}
+\definecolor{opN}{HTML}{7A5C9E}
+\definecolor{opT}{HTML}{E4811F}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth]
+  % column headings
+  \node[gray!60!black,font=\scriptsize\bfseries] at (1.7,3.55)  {Input functions $f\in\mathcal{A}$};
+  \node[gray!60!black,font=\scriptsize\bfseries] at (6.7,3.55)  {Neural operator};
+  \node[gray!60!black,font=\scriptsize\bfseries] at (11.6,3.55) {Output functions $u\in\mathcal{U}$};
+
+  % operator box (wide enough for equation (5.3) on one line)
+  \draw[opN,fill=opN!10,rounded corners=4pt,line width=0.8pt] (3.3,-1.85) rectangle (10.1,3.2);
+  \draw[opN!60,densely dotted,line width=0.6pt] (3.4,-0.4)--(10.0,-0.4);
+  \node[align=center,text width=6.5cm,opN!85!black] at (6.7,1.5)
+    {\textbf{learned once, offline}\\[5pt]
+     $\mathcal{G}_\theta:\mathcal{A}\to\mathcal{U}$ \quad \figeq{5}{2}\\[7pt]
+     minimize over $\theta$:\\[4pt]
+     $\mathcal{J}(\theta)=\tfrac{1}{N_{\mathrm{train}}}\sum_{i=1}^{N_{\mathrm{train}}}\norm\big{\mathcal{G}_\theta(f^{(i)})-u^{(i)}}_{\mathcal{U}}^{2}$ \quad \figeq{5}{3}};
+  \node[align=center,text width=6.5cm,opN!85!black] at (6.7,-1.15)
+    {\textbf{used online}\\[3pt] one forward pass, no retraining};
+
+  \draw[opF!70,fill=opF!7,rounded corners=2pt,line width=0.6pt] (0.65,2.14) rectangle (2.75,3.06);
+  \draw[gray!65,line width=0.35pt] (0.73,2.6) -- (2.67,2.6);
+  \draw[opF,line width=1.1pt,samples=70,domain=0:1] plot ({0.77+1.86*\x},{2.6+(0.3800*sin(180*\x))});
+  \node[anchor=east,inner sep=2pt,opF!70!black] at (0.6,2.6) {$f^{(1)}$};
+  \draw[opU!70,fill=opU!7,rounded corners=2pt,line width=0.6pt] (10.55,2.14) rectangle (12.65,3.06);
+  \draw[gray!65,line width=0.35pt] (10.63,2.6) -- (12.57,2.6);
+  \draw[opU,line width=1.1pt,samples=70,domain=0:1] plot ({10.67+1.86*\x},{2.6+(0.3800*sin(180*\x))});
+  \node[anchor=west,inner sep=2pt,opU!70!black] at (12.700000000000001,2.6) {$u^{(1)}$};
+  \draw[opF!70,fill=opF!7,rounded corners=2pt,line width=0.6pt] (0.65,1.04) rectangle (2.75,1.96);
+  \draw[gray!65,line width=0.35pt] (0.73,1.5) -- (2.67,1.5);
+  \draw[opF,line width=1.1pt,samples=70,domain=0:1] plot ({0.77+1.86*\x},{1.5+(0.2661*sin(360*\x)+0.1330*sin(540*\x))});
+  \node[anchor=east,inner sep=2pt,opF!70!black] at (0.6,1.5) {$f^{(2)}$};
+  \draw[opU!70,fill=opU!7,rounded corners=2pt,line width=0.6pt] (10.55,1.04) rectangle (12.65,1.96);
+  \draw[gray!65,line width=0.35pt] (10.63,1.5) -- (12.57,1.5);
+  \draw[opU,line width=1.1pt,samples=70,domain=0:1] plot ({10.67+1.86*\x},{1.5+(0.3228*sin(360*\x)+0.0717*sin(540*\x))});
+  \node[anchor=west,inner sep=2pt,opU!70!black] at (12.700000000000001,1.5) {$u^{(2)}$};
+  \draw[opF!70,fill=opF!7,rounded corners=2pt,line width=0.6pt] (0.65,-0.06) rectangle (2.75,0.8600000000000001);
+  \draw[gray!65,line width=0.35pt] (0.73,0.4) -- (2.67,0.4);
+  \draw[opF,line width=1.1pt,samples=70,domain=0:1] plot ({0.77+1.86*\x},{0.4+(0.2159*sin(180*\x)-0.2159*sin(360*\x))});
+  \node[anchor=east,inner sep=2pt,opF!70!black] at (0.6,0.4) {$f^{(3)}$};
+  \draw[opU!70,fill=opU!7,rounded corners=2pt,line width=0.6pt] (10.55,-0.06) rectangle (12.65,0.8600000000000001);
+  \draw[gray!65,line width=0.35pt] (10.63,0.4) -- (12.57,0.4);
+  \draw[opU,line width=1.1pt,samples=70,domain=0:1] plot ({10.67+1.86*\x},{0.4+(0.3452*sin(180*\x)-0.0863*sin(360*\x))});
+  \node[anchor=west,inner sep=2pt,opU!70!black] at (12.700000000000001,0.4) {$u^{(3)}$};
+  \draw[opF!70,fill=opF!7,dashed,rounded corners=2pt,line width=0.6pt] (0.65,-1.66) rectangle (2.75,-0.74);
+  \draw[gray!65,line width=0.35pt] (0.73,-1.2) -- (2.67,-1.2);
+  \draw[opF,line width=1.1pt,samples=70,domain=0:1] plot ({0.77+1.86*\x},{-1.2+(0.1508*sin(180*\x)+0.3016*sin(540*\x))});
+  \node[anchor=east,inner sep=2pt,opF!70!black] at (0.6,-1.2) {$f^{*}$};
+  \draw[opT!70,fill=opT!7,dashed,rounded corners=2pt,line width=0.6pt] (10.55,-1.66) rectangle (12.65,-0.74);
+  \draw[gray!65,line width=0.35pt] (10.63,-1.2) -- (12.57,-1.2);
+  \draw[gray!70!black,line width=0.9pt,dash pattern=on 2.2pt off 1.6pt,samples=70,domain=0:1] plot ({10.67+1.86*\x},{-1.2+(0.4326*sin(180*\x)+0.0961*sin(540*\x))});
+  \draw[opT,line width=1.1pt,samples=70,domain=0:1] plot ({10.67+1.86*\x},{-1.2+(0.4326*sin(180*\x)+0.0961*sin(540*\x)+0.0380*sin(720*\x))});
+  \node[anchor=west,inner sep=2pt,opT!70!black] at (12.700000000000001,-1.2) {$\tilde u^{*}$};
+
+  % arrows
+  \foreach \i/\yy in {1/2.6, 2/1.5, 3/0.4}{
+    \draw[->,opF,line width=0.9pt] (2.75,\yy)--(3.3,\yy);
+    \draw[->,opU,line width=0.9pt] (10.1,\yy)--(10.55,\yy);
+  }
+  \draw[->,opT,line width=0.9pt,dashed] (2.75,-1.2)--(3.3,-1.2);
+  \draw[->,opT,line width=0.9pt,dashed] (10.1,-1.2)--(10.55,-1.2);
+
+  % brackets and notes on the right
+  \draw[gray!70,line width=0.5pt] (13.35,3.05)--(13.45,3.05)--(13.45,-0.05)--(13.35,-0.05);
+  \node[rotate=90,gray!60!black,font=\scriptsize,align=center] at (13.75,1.5) {pairs from a classical solver};
+  \draw[gray!70,line width=0.5pt] (13.35,-0.7)--(13.45,-0.7)--(13.45,-1.7)--(13.35,-1.7);
+  \node[rotate=90,gray!60!black,font=\scriptsize,align=center] at (13.75,-1.2) {new input};
+
+  % legend for the inference row
+  \draw[opT,line width=1.1pt] (8.9,-2.1)--(9.3,-2.1);
+  \node[anchor=west,font=\scriptsize,inner sep=2pt] at (9.3,-2.1) {predicted $\mathcal{G}_\theta(f^*)$};
+  \draw[gray!70!black,line width=0.9pt,dash pattern=on 2.2pt off 1.6pt] (11.7,-2.1)--(12.1,-2.1);
+  \node[anchor=west,font=\scriptsize,inner sep=2pt] at (12.1,-2.1) {exact $u^*$};
+
+  % footnote
+  \node[anchor=north west,text width=13.0cm,font=\scriptsize,gray!60!black,inner sep=0pt] at (0.3,-2.5)
+    {Example: $-u''=f$ on $(0,1)$, $u(0)=u(1)=0$; every curve is rescaled to the same height. The prediction is drawn with a small artificial error.};
+\end{tikzpicture}

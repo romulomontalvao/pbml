@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 00 · A short introduction to JAX
 #
-# *Companion notes, Section 7.1.*
+# *Lecture notes, Section 7.1.*
 #
 # Every notebook in this course is written in [JAX](https://docs.jax.dev), with
 # [Flax](https://flax.readthedocs.io) for the networks and

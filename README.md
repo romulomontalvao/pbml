@@ -4,10 +4,10 @@ Hands-on notebooks, figures and data tools for the course **CPC 815:
 Physics-based Machine Learning**, Civil Engineering Program (PEC), COPPE,
 Federal University of Rio de Janeiro (UFRJ).
 
-The repository accompanies the companion notes
+The repository accompanies the lecture notes
 
 > R. M. Silva and A. L. G. A. Coutinho, *Physics-Based Machine Learning:
-> Companion Notes*. arXiv (link to follow).
+> Lecture Notes*. arXiv (link to follow).
 
 The notes start from the weighted residual methods behind finite elements and
 spectral methods, then build physics-informed neural networks (PINNs) and neural
@@ -178,7 +178,7 @@ If you use this material, please cite the notes:
 ```bibtex
 @misc{silva_coutinho_pbml,
   author = {R\^omulo M. Silva and Alvaro L. G. A. Coutinho},
-  title  = {Physics-Based Machine Learning: Companion Notes},
+  title  = {Physics-Based Machine Learning: Lecture Notes},
   note   = {arXiv preprint, to appear}
 }
 ```

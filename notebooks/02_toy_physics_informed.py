@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 02 · Adding the physics: the same data plus a differential equation
 #
-# *Companion notes, Section 7.3. Theory: Sections 5.1 to 5.5.*
+# *Lecture notes, Section 7.3. Theory: Sections 5.1 to 5.5.*
 #
 # **What changes from notebook 01.** Same function, $u(x) = \sin(6x)$ on
 # $[0, 6]$; same 8 sparse measurements; same network. This time we also know a

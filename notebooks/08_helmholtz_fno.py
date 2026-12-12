@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 08 · A Fourier neural operator, and what discretization invariance means
 #
-# *Companion notes, Section 7.9. Theory: Sections 6.2 and 6.5.*
+# *Lecture notes, Section 7.9. Theory: Sections 6.2 and 6.5.*
 #
 # **What changes from notebooks 06 and 07.** The DeepONet read the forcing at
 # 256 fixed sensors and returned the solution at any point. A **Fourier neural

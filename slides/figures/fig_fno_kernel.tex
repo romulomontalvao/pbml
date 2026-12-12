@@ -1,0 +1,96 @@
+% FNO spectral convolution K v: what the integral computes, the kernel, and its meaning.
+% Top row: the Fourier route, v -> F -> v_hat_k -> R_k v_hat_k (truncated at k_max) -> F^{-1} -> (K v)(x).
+% Bottom left: the same result in physical space, (K v)(x0) = int kappa(x0 - y) v(y) dy (shaded area).
+% Data are computed: v(y) = sin(2 pi y) + 0.55 sin(6 pi y) + 0.35 sin(10 pi y), R_k = exp(-(2 pi k s)^2/2) with s = 0.07,
+% k_max = 4, and kappa(r) = 1 + 2 sum_{k=1}^{k_max} R_k cos(2 pi k r) is the kernel whose Fourier coefficients are R_k.
+% The integral and the spectral product were checked to agree numerically (see gen_fno.py).
+% Display scaling: v and (K v) share one scale; the kernel and the product are rescaled to fit the box.
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}
+
+\definecolor{opV}{HTML}{4C78A8}
+\definecolor{opS}{HTML}{7A5C9E}
+\definecolor{opR}{HTML}{E4811F}
+\definecolor{opO}{HTML}{3E9651}
+\definecolor{opK}{HTML}{1B7F8C}
+\tikzset{mbox/.style={draw=#1,fill=#1!10,rounded corners=3pt,line width=0.7pt,align=center,inner sep=3pt,font=\scriptsize,text width=2.55cm,anchor=north west}}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth]
+  % titles of the top row
+  \node[align=center,font=\scriptsize\bfseries,opV!75!black,text width=2.7cm] at (1.35,4.5) {input $v(y)$};
+  \node[align=center,font=\scriptsize\bfseries,opS!75!black,text width=2.7cm] at (4.95,4.5) {1. $\hat v_k=\mathcal{F}[v]$\\[-1pt]\tiny amplitude per wave number};
+  \node[align=center,font=\scriptsize\bfseries,opS!75!black,text width=2.7cm] at (8.55,4.5) {2. $R_k\,\hat v_k$\\[-1pt]\tiny learned gain, $k>k_{\max}$ cut};
+  \node[align=center,font=\scriptsize\bfseries,opO!75!black,text width=2.7cm] at (12.15,4.5) {3. $(\mathcal{K}v)(x)$\\[-1pt]\tiny dashed: input $v$};
+  % arrows between top panels
+  \draw[->,line width=0.9pt,opS] (2.7,3.05)--(3.6,3.05);
+  \draw[->,line width=0.9pt,opR] (6.3,3.05)--(7.2,3.05);
+  \draw[->,line width=0.9pt,opO] (9.9,3.05)--(10.8,3.05);
+  \node[above,inner sep=1pt,font=\scriptsize,opS!75!black] at (3.15,3.08) {$\mathcal{F}$};
+  \node[above,inner sep=1pt,font=\scriptsize,opR!75!black] at (6.75,3.08) {$\times R_k$};
+  \node[above,inner sep=1pt,font=\scriptsize,opO!75!black] at (10.35,3.08) {$\mathcal{F}^{-1}$};
+
+  \draw[opV!70,fill=opV!6,rounded corners=2pt,line width=0.6pt] (0.0,2.3) rectangle (2.7,3.8);
+  \draw[gray!65,line width=0.35pt] (0.08,3.05) -- (2.62,3.05);
+  \draw[opV,line width=1.1pt,samples=90,domain=0:1] plot ({0.12+2.46*\x},{3.05+(0.4980*sin(360*\x)+0.2739*sin(1080*\x)+0.1743*sin(1800*\x))});
+  \draw[opS!70,fill=opS!6,rounded corners=2pt,line width=0.6pt] (3.6,2.3) rectangle (6.300000000000001,3.8);
+  \draw[gray!65,line width=0.35pt] (3.7,2.6399999999999997) -- (6.200000000000001,2.6399999999999997);
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (3.900,2.6399999999999997) {0};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (4.240,2.6399999999999997) {1};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (4.580,2.6399999999999997) {2};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (4.920,2.6399999999999997) {3};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (5.260,2.6399999999999997) {4};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (5.600,2.6399999999999997) {5};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (5.940,2.6399999999999997) {6};
+  \fill[opS!85] (4.170,2.6399999999999997) rectangle (4.310,3.590);
+  \fill[opS!85] (4.850,2.6399999999999997) rectangle (4.990,3.162);
+  \fill[opS!85] (5.530,2.6399999999999997) rectangle (5.670,2.972);
+  \node[font=\tiny,gray!60!black,anchor=south east,inner sep=1pt] at (6.240000000000001,2.3) {$k$};
+  \draw[opS!70,fill=opS!6,rounded corners=2pt,line width=0.6pt] (7.2,2.3) rectangle (9.9,3.8);
+  \draw[gray!65,line width=0.35pt] (7.3,2.6399999999999997) -- (9.8,2.6399999999999997);
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (7.500,2.6399999999999997) {0};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (7.840,2.6399999999999997) {1};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (8.180,2.6399999999999997) {2};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (8.520,2.6399999999999997) {3};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (8.860,2.6399999999999997) {4};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (9.200,2.6399999999999997) {5};
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (9.540,2.6399999999999997) {6};
+  \fill[opS!85] (7.770,2.6399999999999997) rectangle (7.910,3.502);
+  \fill[opS!85] (8.450,2.6399999999999997) rectangle (8.590,2.859);
+  \draw[opR,line width=0.9pt,mark=*,mark size=1.1pt] plot[mark=*,mark options={fill=opR}] coordinates {(7.500,3.590) (7.840,3.502) (8.180,3.285) (8.520,3.038) (8.860,2.842)};
+  \draw[opR!45,line width=0.9pt,dashed] plot[mark=*,mark options={fill=opR!45,solid}] coordinates {(8.860,2.842) (9.200,2.725) (9.540,2.669)};
+  \draw[gray!70!black,densely dotted,line width=0.6pt] (9.030,2.6399999999999997) -- (9.030,3.7199999999999998);
+  \node[font=\tiny,gray!60!black,anchor=north west,inner sep=1pt] at (9.050,3.75) {$k_{\max}$};
+  \node[font=\tiny,opR!75!black,anchor=south west,inner sep=1pt] at (7.550,3.570) {$R_k$};
+  \node[font=\tiny,gray!60!black,anchor=south east,inner sep=1pt] at (9.84,2.3) {$k$};
+  \draw[opO!70,fill=opO!6,rounded corners=2pt,line width=0.6pt] (10.8,2.3) rectangle (13.5,3.8);
+  \draw[gray!65,line width=0.35pt] (10.88,3.05) -- (13.42,3.05);
+  \draw[gray!65,line width=0.8pt,dash pattern=on 2pt off 1.5pt,samples=90,domain=0:1] plot ({10.92+2.46*\x},{3.05+(0.4980*sin(360*\x)+0.2739*sin(1080*\x)+0.1743*sin(1800*\x))});
+  \draw[opO,line width=1.1pt,samples=90,domain=0:1] plot ({10.92+2.46*\x},{3.05+(0.4521*sin(360*\x)+0.1147*sin(1080*\x))});
+  \fill[opR] (11.658,3.413) circle (0.06);
+  \draw[gray!70!black,densely dotted,line width=0.6pt] (11.658,2.3499999999999996) -- (11.658,3.75);
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (11.658,2.32) {$x$};
+  \draw[opK!70,fill=opK!6,rounded corners=2pt,line width=0.6pt] (0.0,-0.3) rectangle (4.4,1.2);
+  \draw[gray!65,line width=0.35pt] (0.08,0.45) -- (4.32,0.45);
+  \fill[opK!25] (0.15,0.45) -- plot[domain=0:1,samples=140] ({0.15+4.1000000000000005*\x},{0.45+0.1603*(1+2*(0.9078*cos(360*(0.3-\x))+0.6792*cos(720*(0.3-\x))+0.4187*cos(1080*(0.3-\x))+0.2128*cos(1440*(0.3-\x))))*(1.0000*sin(360*\x)+0.5500*sin(1080*\x)+0.3500*sin(1800*\x))}) -- (4.25,0.45) -- cycle;
+  \draw[opV,line width=1.0pt,samples=90,domain=0:1] plot ({0.15+4.1000000000000005*\x},{0.45+0.4980*sin(360*\x)+0.2739*sin(1080*\x)+0.1743*sin(1800*\x)});
+  \draw[opR,line width=1.1pt,samples=140,domain=0:1] plot ({0.15+4.1000000000000005*\x},{0.45+0.1140*(1+2*(0.9078*cos(360*(0.3-\x))+0.6792*cos(720*(0.3-\x))+0.4187*cos(1080*(0.3-\x))+0.2128*cos(1440*(0.3-\x))))});
+  \draw[gray!70!black,densely dotted,line width=0.6pt] (1.380,-0.25) -- (1.380,1.15);
+  \node[font=\tiny,gray!60!black,anchor=north,inner sep=1pt] at (1.380,-0.27999999999999997) {$x$};
+
+  % bottom-left title and formula
+  \node[align=center,font=\scriptsize\bfseries,opK!75!black,text width=4.4cm] at (2.2,1.5) {same value in physical space};
+  \node[opK!75!black,font=\scriptsize,anchor=north,inner sep=2pt] at (2.2,-0.35) {$(\mathcal{K}v)(x)=\int_\Omega\kappa(x-y)\,v(y)\dd{y}$};
+  \node[font=\tiny,anchor=north west,inner sep=1pt,opV!80!black] at (0.1,1.17) {$v(y)$};
+  \node[font=\tiny,anchor=north east,inner sep=1pt,opR!80!black] at (4.3,1.17) {$\kappa(x-y)$};
+
+  % meaning boxes
+  \node[mbox=opR] at (4.95,1.2) {\textbf{Kernel $\kappa(x-y)$}\\[1pt] weight of $v(y)$ in the output at $x$; depends only on the distance $x-y$};
+  \node[mbox=opS] at (7.85,1.2) {\textbf{Multiplier $R_k$}\\[1pt] same kernel per wavelength: gain of mode $k$ (learned); low pass, keeps smooth global features};
+  \node[mbox=opO] at (10.75,1.2) {\textbf{Physical meaning}\\[1pt] learned Green's function: $\mathcal{L}u=f\Rightarrow u=\int G f$; e.g. $-u''=f$: $R_k=1/(k\pi)^2$};
+
+  % bridge: equal value
+  \node[gray!60!black,font=\scriptsize] at (13.55,3.05) {};
+
+  % footnote
+  \node[anchor=north west,text width=13.4cm,font=\scriptsize,gray!60!black,inner sep=0pt] at (0.0,-2)
+    {Layer (5.9): $v^{+}=\sigma(Wv+\mathcal{K}v+b)$. Example: Gaussian $R_k$ with $k_{\max}=4$ (the $k=5$ mode is removed). The shaded area equals $(\mathcal{K}v)(x)$ and matches the spectral route (checked numerically). Kernel and product are rescaled for display.};
+\end{tikzpicture}

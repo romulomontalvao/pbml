@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 05 · An inverse problem: estimating $k^2$ from sensors
 #
-# *Companion notes, Section 7.6. Theory: Sections 5.2 and 5.4.*
+# *Lecture notes, Section 7.6. Theory: Sections 5.2 and 5.4.*
 #
 # **What changes from notebook 04.** The equation is the same,
 #

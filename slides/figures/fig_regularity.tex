@@ -1,0 +1,108 @@
+% Regularity of functions: the SAME 0 -> 1 transition with three different regularities.
+%   A  tanh network    u = (1 + tanh(10 (x - 1/2)))/2   in C^infty
+%   B  ReLU network    piecewise linear ramp on [0.4, 0.6]  in H^1, not C^1
+%   C  step function   Heaviside at 1/2                  in L^2, not H^1
+% Row 1: u(x).  Row 2: u'(x) (same vertical scale for A and B; C gives a Dirac delta).
+% Row 3: membership in C^2, H^1, L^2.
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}, amssymb (for \checkmark)
+
+\definecolor{regA}{HTML}{1B7F8C}
+\definecolor{regB}{HTML}{7A5C9E}
+\definecolor{regC}{HTML}{B8453A}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth]
+  \def\xs{3.9}      % panel width (cm)
+  \def\sU{1.4}      % cm per unit of u
+  \def\sD{0.25}     % cm per unit of u'   (u' = 5 maps to 1.25 cm)
+  \def\yD{-2.05}    % baseline of the u' row
+  \def\yC{-3.2}     % centre of the membership chips
+
+  % row labels
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.55,0.7) {$u(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.55,{\yD+0.62}) {$u'(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.55,\yC) {$u\in\,?$};
+
+  %=================================================== A: tanh, C-infinity
+  \begin{scope}[shift={(0,0)}]
+    \node[regA,font=\footnotesize\bfseries] at (0.5*\xs,2.45) {tanh network};
+    \node[regA] at (0.5*\xs,2.02) {$u\in C^\infty(\Omega)$};
+    % u
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[gray!45,densely dotted,line width=0.4pt] (0,\sU)--(\xs,\sU);
+    \draw[regA,line width=1.1pt,samples=100,domain=0:1] plot ({\xs*\x},{\sU*0.5*(1+tanh(10*(\x-0.5)))});
+    % u'
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[gray!45,densely dotted,line width=0.4pt] (0,{5*\sD})--(\xs,{5*\sD});
+      \draw[regA,line width=1.1pt,samples=100,domain=0:1] plot ({\xs*\x},{\sD*5*(1-tanh(10*(\x-0.5))*tanh(10*(\x-0.5)))});
+    \end{scope}
+  \end{scope}
+
+  %=================================================== B: ReLU, H1 not C1
+  \begin{scope}[shift={(4.7,0)}]
+    \node[regB,font=\footnotesize\bfseries] at (0.5*\xs,2.45) {ReLU network};
+    \node[regB] at (0.5*\xs,2.02) {$u\in H^1(\Omega)\setminus C^1(\Omega)$};
+    % u
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[gray!45,densely dotted,line width=0.4pt] (0,\sU)--(\xs,\sU);
+    \draw[regB,line width=1.1pt] (0,0)--({0.4*\xs},0)--({0.6*\xs},\sU)--(\xs,\sU);
+    \fill[regB] ({0.4*\xs},0) circle (0.055);
+    \fill[regB] ({0.6*\xs},\sU) circle (0.055);
+    \node[regB!80!black,font=\scriptsize,anchor=north west,inner sep=1.5pt] at ({0.4*\xs-0.05},{-0.02}) {kinks};
+    % u'
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[gray!45,densely dotted,line width=0.4pt] (0,{5*\sD})--(\xs,{5*\sD});
+      \draw[regB,line width=1.1pt] (0,0)--({0.4*\xs},0);
+      \draw[regB,line width=1.1pt] ({0.4*\xs},{5*\sD})--({0.6*\xs},{5*\sD});
+      \draw[regB,line width=1.1pt] ({0.6*\xs},0)--(\xs,0);
+      \draw[regB!60,densely dotted,line width=0.6pt] ({0.4*\xs},0)--({0.4*\xs},{5*\sD});
+      \draw[regB!60,densely dotted,line width=0.6pt] ({0.6*\xs},0)--({0.6*\xs},{5*\sD});
+      \node[regB!80!black,font=\scriptsize,above,inner sep=1.5pt] at ({0.5*\xs},{5*\sD}) {$u'$ jumps};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== C: step, L2 not H1
+  \begin{scope}[shift={(9.4,0)}]
+    \node[regC,font=\footnotesize\bfseries] at (0.5*\xs,2.45) {step function};
+    \node[regC] at (0.5*\xs,2.02) {$u\in L^2(\Omega)\setminus H^1(\Omega)$};
+    % u
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[gray!45,densely dotted,line width=0.4pt] (0,\sU)--(\xs,\sU);
+    \draw[regC,line width=1.1pt] (0,0)--({0.5*\xs},0);
+    \draw[regC,line width=1.1pt] ({0.5*\xs},\sU)--(\xs,\sU);
+    \draw[regC!55,densely dashed,line width=0.6pt] ({0.5*\xs},0)--({0.5*\xs},\sU);
+    \draw[regC,fill=white,line width=0.9pt] ({0.5*\xs},0) circle (0.06);
+    \fill[regC] ({0.5*\xs},\sU) circle (0.06);
+    \node[regC!80!black,font=\scriptsize,anchor=west,inner sep=2pt] at ({0.5*\xs+0.1},{0.5*\sU}) {jump};
+    % u'
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[gray!45,densely dotted,line width=0.4pt] (0,{5*\sD})--(\xs,{5*\sD});
+      \draw[->,regC,line width=1.4pt] ({0.5*\xs},0)--({0.5*\xs},{5*\sD+0.15});
+      \node[regC!80!black,font=\scriptsize,anchor=west,inner sep=2pt] at ({0.5*\xs+0.12},{3*\sD}) {$\delta(x-\tfrac12)$};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== axis ticks (shared labels on the left panel only)
+  \node[left,font=\scriptsize,inner sep=2pt] at (0,0) {0};
+  \node[left,font=\scriptsize,inner sep=2pt] at (0,\sU) {1};
+  \node[left,font=\scriptsize,inner sep=2pt] at (0,\yD) {0};
+  \node[left,font=\scriptsize,inner sep=2pt] at (0,{\yD+5*\sD}) {5};
+
+  %=================================================== membership chips
+  \foreach \px/\col/\pa/\pb/\pc in {0/regA/1/1/1, 4.7/regB/0/1/1, 9.4/regC/0/0/1}{
+    \begin{scope}[shift={(\px,\yC)}]
+      \foreach \sp/\ok/\cx in {C^2/\pa/0.1667, H^1/\pb/0.5, L^2/\pc/0.8333}{
+        \ifnum\ok=1
+          \node[draw=\col,fill=\col!22,rounded corners=3pt,line width=0.6pt,minimum width=1.15cm,minimum height=0.46cm,inner sep=1pt]
+               at ({\xs*\cx},0) {$\sp\;\checkmark$};
+        \else
+          \node[draw=gray!60,fill=gray!10,text=gray!70!black,rounded corners=3pt,line width=0.6pt,minimum width=1.15cm,minimum height=0.46cm,inner sep=1pt]
+               at ({\xs*\cx},0) {$\sp\;\times$};
+        \fi
+      }
+    \end{scope}
+  }
+  \node[gray!60!black] at (6.85,{\yC-0.72}) {$C^2(\Omega)\;\subset\;H^1(\Omega)\;\subset\;L^2(\Omega)$};
+\end{tikzpicture}

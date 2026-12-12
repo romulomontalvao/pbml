@@ -1,7 +1,6 @@
-# The slides share their TikZ figures (fig_*.tex) with the lecture notes.
-# The notes live in their own folder (the Overleaf project, which is what goes
-# to arXiv); this adds that folder to TeX's search path, so \input{fig_*.tex}
-# finds the very files the notes use. Set PBML_NOTES to point elsewhere.
-my $notes = $ENV{'PBML_NOTES'} // '../../6aeddf9fc7f7b53a5d409580';
-ensure_path('TEXINPUTS', "$notes//");
+# The TikZ schematics (fig_*.tex) are shared with the lecture notes; copies of
+# the published versions are in figures/. To build against a working copy of
+# the notes instead, set PBML_NOTES to that folder: it is searched first.
+ensure_path('TEXINPUTS', "./figures//");
+ensure_path('TEXINPUTS', "$ENV{'PBML_NOTES'}//") if $ENV{'PBML_NOTES'};
 $pdf_mode = 1;

@@ -1,0 +1,150 @@
+% Which function space does each test function belong to?  (1D illustration on Omega = (-1,1))
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}
+% One test function per boundary:
+%   |x|^{-1/2}  : in L1, not L2        sign(x) : in L2, not H1 (f' is a delta)
+%   1-|x|       : in H1 and C0, not C1 x|x|    : in C1, not C2 (f'' jumps)
+%   sin(pi x)   : in all six
+% Row 1: f(x).  Row 2: f'(x).  Row 3: f''(x) (derivatives in the weak/distributional sense).  Row 4: membership table.
+% The singular curves are clipped for display (|x|^{-1/2} at 3.5, f' at 3, f'' at 3).
+
+\definecolor{colF}{HTML}{1F5FA8}
+\definecolor{colD}{HTML}{C4410C}
+\definecolor{colS}{HTML}{2A7F3F}
+\definecolor{colIn}{HTML}{8FC4A0}
+\definecolor{colOut}{HTML}{E6E6E6}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth]
+  \def\xs{2.2}        % panel width (cm)
+  \def\sf{0.45}       % cm per unit of f (bounded functions)
+  \def\sS{0.2}        % cm per unit of f for the singular function and its derivatives
+  \def\yD{-1.55}      % vertical position of the f' baseline
+  \def\yE{-3.1}       % vertical position of the f'' baseline
+  \def\yT{-4.35}       % top of the membership table
+  \def\rh{0.27}       % table row height (cm)
+
+  % row labels
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.45,0.1) {$f(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.45,{\yD}) {$f'(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.45,{\yE}) {$f''(x)$};
+
+  %=================================================== 1: |x|^(-1/2)
+  \begin{scope}[shift={(0,0)}]
+    \node[font=\footnotesize\bfseries] at (0.5*\xs,1.35) {$\abs{x}^{-1/2}$};
+    \node[gray!60!black,font=\scriptsize] at (0.5*\xs,1.0) {singular};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[gray,densely dotted,line width=0.4pt] (0.5*\xs,0)--(0.5*\xs,0.75);
+    \draw[colF,line width=1pt,domain=0.286:1,samples=40,variable=\t] plot ({\xs*(1-\t*\t)/2},{\sS/\t});
+    \draw[colF,line width=1pt,domain=0.286:1,samples=40,variable=\t] plot ({\xs*(1+\t*\t)/2},{\sS/\t});
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[gray,densely dotted,line width=0.4pt] (0.5*\xs,-0.7)--(0.5*\xs,0.7);
+      \draw[colD,line width=1pt,domain=0.55:1,samples=40,variable=\t] plot ({\xs*(1-\t*\t)/2},{\sS*0.5/(\t*\t*\t)});
+      \draw[colD,line width=1pt,domain=0.55:1,samples=40,variable=\t] plot ({\xs*(1+\t*\t)/2},{-\sS*0.5/(\t*\t*\t)});
+    \end{scope}
+    \begin{scope}[yshift=\yE cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[gray,densely dotted,line width=0.4pt] (0.5*\xs,-0.1)--(0.5*\xs,0.75);
+      \draw[colS,line width=1pt,domain=0.76:1,samples=30,variable=\t] plot ({\xs*(1-\t*\t)/2},{\sS*0.75/(\t*\t*\t*\t*\t)});
+      \draw[colS,line width=1pt,domain=0.76:1,samples=30,variable=\t] plot ({\xs*(1+\t*\t)/2},{\sS*0.75/(\t*\t*\t*\t*\t)});
+      \node[gray!60!black,below,inner sep=2pt,font=\tiny] at (0.5*\xs,0) {not integrable};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== 2: sign(x)
+  \begin{scope}[shift={(2.65,0)}]
+    \node[font=\footnotesize\bfseries] at (0.5*\xs,1.35) {$\mathrm{sign}(x)$};
+    \node[gray!60!black,font=\scriptsize] at (0.5*\xs,1.0) {jump};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[colF,line width=1pt] (0,-\sf)--(0.5*\xs,-\sf);
+    \draw[colF,line width=1pt] (0.5*\xs,\sf)--(\xs,\sf);
+    \draw[gray,densely dotted,line width=0.4pt] (0.5*\xs,-\sf)--(0.5*\xs,\sf);
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colD,->,line width=1pt] (0.5*\xs,0)--(0.5*\xs,0.7);
+      \node[colD,right,inner sep=2pt,font=\scriptsize] at (0.5*\xs,0.5) {$2\delta$};
+      \node[gray!60!black,below,inner sep=2pt,font=\tiny] at (0.5*\xs,0) {not a function};
+    \end{scope}
+    \begin{scope}[yshift=\yE cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \node[colS,font=\scriptsize] at (0.5*\xs,0.3) {$2\delta'$};
+      \node[gray!60!black,below,inner sep=2pt,font=\tiny] at (0.5*\xs,0) {not a function};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== 3: 1-|x|
+  \begin{scope}[shift={(5.3,0)}]
+    \node[font=\footnotesize\bfseries] at (0.5*\xs,1.35) {$1-\abs{x}$};
+    \node[gray!60!black,font=\scriptsize] at (0.5*\xs,1.0) {kink};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[colF,line width=1pt] (0,0)--(0.5*\xs,\sf)--(\xs,0);
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colD,line width=1pt] (0,\sf)--(0.5*\xs,\sf);
+      \draw[colD,line width=1pt] (0.5*\xs,-\sf)--(\xs,-\sf);
+      \draw[gray,densely dotted,line width=0.4pt] (0.5*\xs,-\sf)--(0.5*\xs,\sf);
+    \end{scope}
+    \begin{scope}[yshift=\yE cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colS,->,line width=1pt] (0.5*\xs,0)--(0.5*\xs,-0.42);
+      \node[colS,right,inner sep=2pt,font=\scriptsize] at (0.5*\xs,-0.25) {$-2\delta$};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== 4: x|x|
+  \begin{scope}[shift={(7.95,0)}]
+    \node[font=\footnotesize\bfseries] at (0.5*\xs,1.35) {$x\,\abs{x}$};
+    \node[gray!60!black,font=\scriptsize] at (0.5*\xs,1.0) {curvature jump};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[colF,line width=1pt,domain=-1:1,samples=60] plot ({\xs*(\x+1)/2},{\sf*\x*abs(\x)});
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colD,line width=1pt] (0,0.5)--(0.5*\xs,0)--(\xs,0.5);
+      \node[gray!60!black,above,inner sep=1pt,font=\tiny,align=center] at (0.5*\xs,0.3) {kink};
+    \end{scope}
+    \begin{scope}[yshift=\yE cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colS,line width=1pt] (0,-0.4)--(0.5*\xs,-0.4);
+      \draw[colS,line width=1pt] (0.5*\xs,0.4)--(\xs,0.4);
+      \draw[gray,densely dotted,line width=0.4pt] (0.5*\xs,-0.4)--(0.5*\xs,0.4);
+    \end{scope}
+  \end{scope}
+
+  %=================================================== 5: sin(pi x)
+  \begin{scope}[shift={(10.6,0)}]
+    \node[font=\footnotesize\bfseries] at (0.5*\xs,1.35) {$\sin(\pi x)$};
+    \node[gray!60!black,font=\scriptsize] at (0.5*\xs,1.0) {smooth};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[colF,line width=1pt,domain=-1:1,samples=60] plot ({\xs*(\x+1)/2},{\sf*sin(180*\x)});
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colD,line width=1pt,domain=-1:1,samples=60] plot ({\xs*(\x+1)/2},{\sf*cos(180*\x)});
+    \end{scope}
+    \begin{scope}[yshift=\yE cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \draw[colS,line width=1pt,domain=-1:1,samples=60] plot ({\xs*(\x+1)/2},{-\sf*sin(180*\x)});
+    \end{scope}
+  \end{scope}
+
+  % x tick labels under the f'' row, one set per panel
+  \foreach \j in {0,1,2,3,4}{
+    \foreach \u/\lab in {0/{$-1$},0.5/{$0$},1/{$1$}}{
+      \node[below,inner sep=1.5pt,font=\tiny,gray!60!black] at ({2.65*\j+\xs*\u},{\yE-0.5}) {\lab};
+    }
+  }
+
+  %=================================================== MEMBERSHIP TABLE
+  \node[anchor=south west,font=\tiny,gray!60!black] at (0,{\yT+0.05}) {Membership on $\Omega=(-1,1)$};
+  \foreach \i/\lab/\m in {0/{$L^1$}/{1,1,1,1,1}, 1/{$L^2$}/{0,1,1,1,1}, 2/{$H^1$}/{0,0,1,1,1},
+                          3/{$C^0$}/{0,0,1,1,1}, 4/{$C^1$}/{0,0,0,1,1}, 5/{$C^2$}/{0,0,0,0,1}}{
+    \node[anchor=east,font=\footnotesize] at (-0.2,{\yT-\rh*(\i+0.5)}) {\lab};
+    \foreach \b [count=\j from 0] in \m{
+      \ifnum\b=1
+        \fill[colIn] ({2.65*\j+0.02},{\yT-\rh*\i-0.02}) rectangle ({2.65*\j+\xs-0.02},{\yT-\rh*(\i+1)+0.02});
+        \node[font=\scriptsize\bfseries,text=black!80] at ({2.65*\j+0.5*\xs},{\yT-\rh*(\i+0.5)}) {in};
+      \else
+        \fill[colOut] ({2.65*\j+0.02},{\yT-\rh*\i-0.02}) rectangle ({2.65*\j+\xs-0.02},{\yT-\rh*(\i+1)+0.02});
+        \node[font=\scriptsize,text=black!45] at ({2.65*\j+0.5*\xs},{\yT-\rh*(\i+0.5)}) {out};
+      \fi
+    }
+  }
+\end{tikzpicture}

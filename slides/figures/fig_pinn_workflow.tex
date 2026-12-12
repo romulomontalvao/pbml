@@ -1,0 +1,93 @@
+% Full PINN workflow: from sample points to the trained network (equation numbers refer to Section 4).
+%   1 Sample points  ->  2 Network u_theta  ->  3 Residuals and losses (autodiff in x)
+%   ->  4 Total loss J (4.10), backprop in theta (4.8), update (4.7), repeat  ->  prediction u_{theta*}
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}
+
+\definecolor{pinnPDE}{HTML}{4C78A8}
+\definecolor{pinnBC}{HTML}{E4811F}
+\definecolor{pinnDat}{HTML}{3E9651}
+\definecolor{pinnNet}{HTML}{7A5C9E}
+\definecolor{pinnLoss}{HTML}{1B7F8C}
+\definecolor{pinnUpd}{HTML}{B8453A}
+\colorlet{pinnOut}{black!70}
+
+\tikzset{pbox/.style={draw=#1,fill=#1!13,rounded corners=3pt,line width=0.7pt,align=center,inner sep=2pt,font=\scriptsize}}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\scriptsize,>=Stealth]
+  % row centres
+  \def\ra{2.0}\def\rb{0.45}\def\rc{-1.1}
+
+  % column headings
+  \node[gray!60!black,font=\scriptsize\bfseries] at (1.35,3.25) {1. Sample points};
+  \node[gray!60!black,font=\scriptsize\bfseries] at (4.65,3.25) {2. Network};
+  \node[gray!60!black,font=\scriptsize\bfseries] at (8.95,3.25) {3. Residuals and losses};
+  \node[gray!60!black,font=\scriptsize\bfseries] at (13.75,3.25){4. Total loss and update};
+
+  %=================================================== 1. sample points
+  \node[pbox=pinnPDE,minimum width=2.7cm,minimum height=1.3cm] (sa) at (1.35,\ra) {Interior points\\[1pt] $\{x_r^{(i)}\}_{i=1}^{N_r}\subset\Omega$};
+  \node[pbox=pinnBC, minimum width=2.7cm,minimum height=1.3cm] (sb) at (1.35,\rb) {Boundary points\\[1pt] $\{x_b^{(i)}\}_{i=1}^{N_b}\subset\partial\Omega$};
+  \node[pbox=pinnDat,minimum width=2.7cm,minimum height=1.3cm] (sc) at (1.35,\rc) {Measurements\\[1pt] $\{(x_d^{(i)},u_d^{(i)})\}_{i=1}^{N_d}$};
+
+  %=================================================== 2. neural network
+  \draw[pinnNet,fill=pinnNet!10,rounded corners=3pt,line width=0.7pt] (3.3,-1.75) rectangle (6.0,2.65);
+  \node[pinnNet!80!black,font=\scriptsize\bfseries] at (4.65,2.4) {Neural network};
+  \node[pinnNet!80!black] at (4.65,2.0) {(MLP, tanh)};
+  % layers
+  \foreach \yy in {1.35,0.75,0.15,-0.45}{
+    \draw[gray!55,line width=0.25pt] (3.75,0.45)--(4.3,\yy);
+    \draw[gray!55,line width=0.25pt] (4.95,\yy)--(5.45,0.45);
+    \foreach \zz in {1.35,0.75,0.15,-0.45}{
+      \draw[gray!55,line width=0.25pt] (4.3,\yy)--(4.95,\zz);
+    }
+  }
+  \fill[pinnNet] (3.75,0.45) circle (0.075);
+  \fill[pinnNet] (5.45,0.45) circle (0.075);
+  \foreach \yy in {1.35,0.75,0.15,-0.45}{
+    \fill[pinnNet] (4.3,\yy) circle (0.075);
+    \fill[pinnNet] (4.95,\yy) circle (0.075);
+  }
+  \node[left,inner sep=1.5pt] at (3.675,0.45) {$x$};
+  \node[right,inner sep=1.5pt] at (5.525,0.45) {$u_\theta$};
+  \node[pinnNet!80!black] at (4.65,-0.95) {$u_\theta(x)=\mathcal{N}(x;\theta)$};
+  \node[pinnNet!80!black] at (4.65,-1.4) {$\theta\in\mathbb{R}^p$ (3.1)};
+
+  % arrows: points -> network -> residual boxes
+  \draw[->,pinnPDE,line width=0.9pt] (2.7,\ra)--(3.3,\ra);
+  \draw[->,pinnBC, line width=0.9pt] (2.7,\rb)--(3.3,\rb);
+  \draw[->,pinnDat,line width=0.9pt] (2.7,\rc)--(3.3,\rc);
+  \draw[->,pinnPDE,line width=0.9pt] (6.0,\ra)--(6.6,\ra);
+  \draw[->,pinnBC, line width=0.9pt] (6.0,\rb)--(6.6,\rb);
+  \draw[->,pinnDat,line width=0.9pt] (6.0,\rc)--(6.6,\rc);
+
+  %=================================================== 3. residuals and losses
+  \node[pbox=pinnPDE,minimum width=4.7cm,minimum height=1.3cm,text width=4.55cm] (ra) at (8.95,\ra)
+    {PDE residual (autodiff in $x$)\\[2pt] $R=\mathcal{L}[u_\theta]-f$ \hfill \figeq{4}{1}\\[2pt] $\mathcal{J}_r=\tfrac{1}{N_r}\sum_i\abs{R_i}^2$ \hfill \figeq{4}{3}};
+  \node[pbox=pinnBC,minimum width=4.7cm,minimum height=1.3cm,text width=4.55cm] (rb) at (8.95,\rb)
+    {Boundary residual\\[2pt] $R_{\partial\Omega}=u_\theta-g$ \hfill \figeq{4}{2}\\[2pt] $\mathcal{J}_b=\tfrac{1}{N_b}\sum_i\abs{u_\theta-g}^2$ \hfill \figeq{4}{4}};
+  \node[pbox=pinnDat,minimum width=4.7cm,minimum height=1.3cm,text width=4.55cm] (rc) at (8.95,\rc)
+    {Data misfit\\[2pt] $u_\theta-u_d$\\[2pt] $\mathcal{J}_d=\tfrac{1}{N_d}\sum_i\abs{u_\theta-u_d}^2$ \hfill \figeq{4}{9}};
+
+  %=================================================== 4. total loss and update
+  \node[pbox=pinnLoss,minimum width=3.1cm,minimum height=1.3cm] (tl) at (13.75,\rb)
+    {\textbf{Total loss} \figeq{4}{10}\\[2pt] $\mathcal{J}=\lambda_r\mathcal{J}_r+\lambda_b\mathcal{J}_b$\\ $\qquad+\,\lambda_d\mathcal{J}_d$};
+  \draw[->,pinnPDE,line width=0.9pt] (11.3,\ra) to[out=0,in=180] (12.2,0.85);
+  \draw[->,pinnBC, line width=0.9pt] (11.3,\rb)--(12.2,\rb);
+  \draw[->,pinnDat,line width=0.9pt] (11.3,\rc) to[out=0,in=180] (12.2,0.05);
+  \node[pinnPDE!80!black,above,inner sep=1pt] at (11.7,{\ra+0.04}) {$\lambda_r$};
+  \node[pinnBC!80!black, above,inner sep=1pt] at (11.75,\rb) {$\lambda_b$};
+  \node[pinnDat!80!black,below,inner sep=1pt] at (11.75,{\rc+0.02}) {$\lambda_d$};
+
+  \node[pbox=pinnUpd,minimum width=3.1cm,minimum height=1.25cm,text width=2.95cm] (up) at (13.75,-1.55)
+    {\textbf{Gradient step}\\[2pt] $\theta^{(k+1)}=\theta^{(k)}-\eta\,\nabla_\theta\mathcal{J}$\\ \figeq{4}{7}, Adam / L-BFGS};
+  \draw[->,pinnLoss,line width=0.9pt] (13.75,-0.2)--(13.75,-0.925);
+  \node[right,pinnLoss!80!black,inner sep=3pt] at (13.75,-0.56) {backprop \figeq{4}{8}};
+
+  % loop back to the network
+  \draw[->,pinnUpd,line width=0.9pt,dashed] (13.75,-2.175)--(13.75,-2.6)--(4.95,-2.6)--(4.95,-1.75);
+  \node[pinnUpd!80!black,below,inner sep=2pt] at (9.35,-2.6) {repeat with the new $\theta$ until convergence};
+
+  % result
+  \node[pbox=pinnOut,minimum width=2.7cm,minimum height=0.85cm] (out) at (1.35,-2.5) {Prediction\\ $u_{\theta^*}(x)$, $x\in\Omega$};
+  \draw[->,black!70,line width=0.9pt] (3.7,-1.75) |- (2.7,-2.5);
+  \node[right,inner sep=2pt,black!70] at (3.7,-2.15) {$\theta^*$ \figeq{4}{6}};
+\end{tikzpicture}

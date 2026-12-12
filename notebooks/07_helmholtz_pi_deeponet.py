@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 07 · A physics-informed DeepONet: learning the operator without solutions
 #
-# *Companion notes, Section 7.8. Theory: Sections 6.4 and 6.7.*
+# *Lecture notes, Section 7.8. Theory: Sections 6.4 and 6.7.*
 #
 # **What changes from notebook 06.** The DeepONet of notebook 06 needed 1,000
 # solutions to learn from, and in practice each one would cost a solver run.

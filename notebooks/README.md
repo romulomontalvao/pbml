@@ -1,6 +1,6 @@
 # Hands-on notebooks
 
-The notebooks follow Section 7 of the companion notes. Each builds on the one
+The notebooks follow Section 7 of the lecture notes. Each builds on the one
 before, usually by changing one ingredient, so work through them in order;
 notebooks 04 and 08 change several things at once, and say so at their start.
 

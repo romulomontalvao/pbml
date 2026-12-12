@@ -1,0 +1,155 @@
+% Comparison of the three classical weighted residual methods (1D illustration on Omega = (0,1)).
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}
+% The SAME residual is used in all three panels:
+%   R(x) = -0.2 sin(pi x) - 0.2 sin(2 pi x) + 0.4 sin(3 pi x) + 0.2 cos(2 pi x)
+% Row 1: test functions w.  Row 2: the residual R(x).  Row 3: the weighted residual  \int_Omega w R dx
+% that each method tries to make zero (all bars drawn on one common scale).
+% Bar values were computed numerically (scipy.integrate.quad), not estimated.
+
+\definecolor{colSub}{HTML}{4C78A8}
+\definecolor{colCol}{HTML}{E4811F}
+\definecolor{colGal}{HTML}{3E9651}
+\definecolor{colRes}{HTML}{333333}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth]
+  \def\xs{3.9}        % panel width (cm)
+  \def\h{0.55}        % amplitude of test functions
+  \def\sR{0.75}       % cm per unit of R
+  \def\sB{0.95}       % cm per unit of bar value (common to all panels)
+  \def\yR{-1.75}      % vertical position of residual axis
+  \def\yB{-3.3}      % vertical position of bar baseline
+  \def\Rfun#1{(-0.2*sin(180*(#1))-0.2*sin(360*(#1))+0.4*sin(540*(#1))+0.2*cos(360*(#1)))}
+
+  % row labels
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.45,0) {test function $w$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.45,\yR) {residual $R(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.45,{\yB+0.05}) {$\int_\Omega wR\dd{x}$};
+
+  %=================================================== SUBREGION
+  \begin{scope}[shift={(0,0)}]
+    \node[colSub,font=\footnotesize\bfseries] at (0.5*\xs,1.65) {Subregion};
+    \node[colSub] at (0.5*\xs,1.25) {$W=\{\mathbf{1}_{\Omega_k}\}$};
+    \foreach \k in {1,...,4}{
+      \pgfmathsetmacro{\xa}{\xs*(\k-1)/4}
+      \pgfmathsetmacro{\xb}{\xs*\k/4}
+      \pgfmathsetmacro{\xm}{\xs*(2*\k-1)/8}
+      \pgfmathtruncatemacro{\parity}{mod(\k,2)}
+      \ifnum\parity=1
+        \fill[colSub!38] (\xa,0) rectangle (\xb,\h);
+      \else
+        \fill[colSub!18] (\xa,0) rectangle (\xb,\h);
+      \fi
+      \draw[colSub,line width=0.5pt] (\xa,0) rectangle (\xb,\h);
+      \node[colSub!80!black,font=\scriptsize] at (\xm,0.5*\h) {$\mathbf{1}_{\Omega_\k}$};
+      \node[below,inner sep=1pt,font=\scriptsize] at (\xm,0) {$\Omega_\k$};
+    }
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+
+    \begin{scope}[yshift=\yR cm]
+      \foreach \k in {1,...,4}{
+        \pgfmathsetmacro{\xa}{(\k-1)/4}
+        \pgfmathsetmacro{\xb}{\k/4}
+        \pgfmathtruncatemacro{\parity}{mod(\k,2)}
+        \ifnum\parity=1
+          \fill[colSub!38] ({\xs*\xa},0) -- plot[domain=\xa:\xb,samples=20] ({\xs*\x},{\sR*\Rfun{\x}}) -- ({\xs*\xb},0) -- cycle;
+        \else
+          \fill[colSub!18] ({\xs*\xa},0) -- plot[domain=\xa:\xb,samples=20] ({\xs*\x},{\sR*\Rfun{\x}}) -- ({\xs*\xb},0) -- cycle;
+        \fi
+      }
+      \foreach \k in {1,2,3}{
+        \draw[gray,densely dotted,line width=0.4pt] ({\xs*\k/4},-0.85)--({\xs*\k/4},0.85);
+      }
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0) node[right,font=\scriptsize] {$x$};
+      \draw[colRes,line width=0.9pt,samples=80,domain=0:1] plot ({\xs*\x},{\sR*\Rfun{\x}});
+    \end{scope}
+
+    \begin{scope}[yshift=\yB cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \fill[colSub!85] (0.487-0.275,0) rectangle (0.487+0.275,{\sB*(0.0538)});
+      \draw[colSub!60!black,line width=0.4pt] (0.487-0.275,0) rectangle (0.487+0.275,{\sB*(0.0538)});
+      \node[above,inner sep=1.5pt,font=\scriptsize] at (0.487,{\sB*(0.0538)}) {$+$0.054};
+      \fill[colSub!40] (1.462-0.275,0) rectangle (1.462+0.275,{\sB*(-0.1387)});
+      \draw[colSub!60!black,line width=0.4pt] (1.462-0.275,0) rectangle (1.462+0.275,{\sB*(-0.1387)});
+      \node[below,inner sep=1.5pt,font=\scriptsize] at (1.462,{\sB*(-0.1387)}) {$-$0.139};
+      \fill[colSub!40] (2.438-0.275,0) rectangle (2.438+0.275,{\sB*(-0.0750)});
+      \draw[colSub!60!black,line width=0.4pt] (2.438-0.275,0) rectangle (2.438+0.275,{\sB*(-0.0750)});
+      \node[below,inner sep=1.5pt,font=\scriptsize] at (2.438,{\sB*(-0.0750)}) {$-$0.075};
+      \fill[colSub!85] (3.413-0.275,0) rectangle (3.413+0.275,{\sB*(0.1175)});
+      \draw[colSub!60!black,line width=0.4pt] (3.413-0.275,0) rectangle (3.413+0.275,{\sB*(0.1175)});
+      \node[above,inner sep=1.5pt,font=\scriptsize] at (3.413,{\sB*(0.1175)}) {$+$0.117};
+      \node[colSub!70!black,font=\scriptsize] at (0.5*\xs,-1.15) {$\int_{\Omega_k}\! R\dd{x},\; k=1,\dots,4$};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== COLLOCATION
+  \begin{scope}[shift={(4.7,0)}]
+    \node[colCol,font=\footnotesize\bfseries] at (0.5*\xs,1.65) {Collocation};
+    \node[colCol] at (0.5*\xs,1.25) {$W=\{\delta(x-x_k)\}$};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \foreach \k in {1,...,4}{
+      \pgfmathsetmacro{\xk}{\xs*\k/5}
+      \draw[->,colCol,line width=1pt] (\xk,0)--(\xk,\h);
+      \node[below,inner sep=1pt,font=\scriptsize] at (\xk,0) {$x_\k$};
+    }
+
+    \begin{scope}[yshift=\yR cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0) node[right,font=\scriptsize] {$x$};
+      \draw[colRes,line width=0.9pt,samples=80,domain=0:1] plot ({\xs*\x},{\sR*\Rfun{\x}});
+      \foreach \k in {1,...,4}{
+        \pgfmathsetmacro{\xk}{\k/5}
+        \pgfmathsetmacro{\yk}{\sR*\Rfun{\xk}}
+        \draw[colCol,densely dotted,line width=0.6pt] ({\xs*\xk},0)--({\xs*\xk},\yk);
+        \fill[colCol] ({\xs*\xk},\yk) circle (0.06);
+      }
+    \end{scope}
+
+    \begin{scope}[yshift=\yB cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \fill[colCol!85] (0.780-0.200,0) rectangle (0.780+0.200,{\sB*(0.1345)});
+      \draw[colCol!60!black,line width=0.4pt] (0.780-0.200,0) rectangle (0.780+0.200,{\sB*(0.1345)});
+      \node[above,inner sep=1.5pt,font=\scriptsize] at (0.780,{\sB*(0.1345)}) {$+$0.134};
+      \fill[colCol!40] (1.560-0.200,0) rectangle (1.560+0.200,{\sB*(-0.7047)});
+      \draw[colCol!60!black,line width=0.4pt] (1.560-0.200,0) rectangle (1.560+0.200,{\sB*(-0.7047)});
+      \node[below,inner sep=1.5pt,font=\scriptsize] at (1.560,{\sB*(-0.7047)}) {$-$0.705};
+      \fill[colCol!40] (2.340-0.200,0) rectangle (2.340+0.200,{\sB*(-0.4696)});
+      \draw[colCol!60!black,line width=0.4pt] (2.340-0.200,0) rectangle (2.340+0.200,{\sB*(-0.4696)});
+      \node[below,inner sep=1.5pt,font=\scriptsize] at (2.340,{\sB*(-0.4696)}) {$-$0.470};
+      \fill[colCol!85] (3.120-0.200,0) rectangle (3.120+0.200,{\sB*(0.5149)});
+      \draw[colCol!60!black,line width=0.4pt] (3.120-0.200,0) rectangle (3.120+0.200,{\sB*(0.5149)});
+      \node[above,inner sep=1.5pt,font=\scriptsize] at (3.120,{\sB*(0.5149)}) {$+$0.515};
+      \node[colCol!70!black,font=\scriptsize] at (0.5*\xs,-1.15) {$R(x_k),\; k=1,\dots,4$};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== GALERKIN
+  \begin{scope}[shift={(9.4,0)}]
+    \node[colGal,font=\footnotesize\bfseries] at (0.5*\xs,1.65) {Galerkin};
+    \node[colGal] at (0.5*\xs,1.25) {$W=V=\mathrm{span}\{\phi_i\}$};
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    \draw[colGal,line width=1pt,samples=70,domain=0:1]                  plot ({\xs*\x},{\h*sin(180*\x)});
+    \draw[colGal!75!black,line width=1pt,dashed,samples=70,domain=0:1]  plot ({\xs*\x},{\h*sin(360*\x)});
+    \draw[colGal!55,line width=1pt,densely dotted,samples=70,domain=0:1] plot ({\xs*\x},{\h*sin(540*\x)});
+    \node[colGal!70!black,above,inner sep=1pt,font=\scriptsize] at ({0.5*\xs},{\h-0.03}) {$\phi_1$};
+    \node[colGal!70!black,above,inner sep=1pt,font=\scriptsize] at ({0.25*\xs},{\h-0.03}) {$\phi_2$};
+    \node[colGal!70!black,below,inner sep=1pt,font=\scriptsize] at ({0.5*\xs},{-\h+0.03}) {$\phi_3$};
+
+    \begin{scope}[yshift=\yR cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0) node[right,font=\scriptsize] {$x$};
+      \draw[colRes,line width=0.9pt,samples=80,domain=0:1] plot ({\xs*\x},{\sR*\Rfun{\x}});
+    \end{scope}
+
+    \begin{scope}[yshift=\yB cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \fill[colGal!40] (0.650-0.275,0) rectangle (0.650+0.275,{\sB*(-0.1424)});
+      \draw[colGal!60!black,line width=0.4pt] (0.650-0.275,0) rectangle (0.650+0.275,{\sB*(-0.1424)});
+      \node[below,inner sep=1.5pt,font=\scriptsize] at (0.650,{\sB*(-0.1424)}) {$-$0.142};
+      \fill[colGal!40] (1.950-0.275,0) rectangle (1.950+0.275,{\sB*(-0.1000)});
+      \draw[colGal!60!black,line width=0.4pt] (1.950-0.275,0) rectangle (1.950+0.275,{\sB*(-0.1000)});
+      \node[below,inner sep=1.5pt,font=\scriptsize] at (1.950,{\sB*(-0.1000)}) {$-$0.100};
+      \fill[colGal!85] (3.250-0.275,0) rectangle (3.250+0.275,{\sB*(0.2764)});
+      \draw[colGal!60!black,line width=0.4pt] (3.250-0.275,0) rectangle (3.250+0.275,{\sB*(0.2764)});
+      \node[above,inner sep=1.5pt,font=\scriptsize] at (3.250,{\sB*(0.2764)}) {$+$0.276};
+      \node[colGal!70!black,font=\scriptsize] at (0.5*\xs,-1.15) {$\int_\Omega \phi_i R\dd{x},\; i=1,2,3$};
+    \end{scope}
+  \end{scope}
+\end{tikzpicture}

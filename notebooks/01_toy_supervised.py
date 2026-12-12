@@ -16,7 +16,7 @@
 # %% [markdown]
 # # 01 · Supervised regression: learning a function from data alone
 #
-# *Companion notes, Section 7.2. Theory: Section 4.2 and Check Question 4(a),
+# *Lecture notes, Section 7.2. Theory: Section 4.2 and Check Question 4(a),
 # which asks what is left of a PINN once the differential equation is removed
 # from the loss: ordinary regression.*
 #

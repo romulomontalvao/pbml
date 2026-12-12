@@ -1,0 +1,128 @@
+% Regularity of finite element basis functions on the SAME five nodes x_j = j/4 on (0,1).
+%   Left : P1 "hat" functions, 4 linear elements.     Highlighted: phi_2 (peak at x = 1/2).
+%   Right: P2 quadratic basis, 2 quadratic elements.  Highlighted: vertex function at x = 1/2.
+%          Midside functions (at x = 1/4 and 3/4) are drawn dashed.
+% Row 1: basis functions.  Row 2: their derivatives (piecewise constant for P1, piecewise linear for P2).
+% Row 3: continuity classes: all are C^0 and in H^1, none is C^1.
+% Requires: \usepackage{tikz}, \usetikzlibrary{arrows.meta}, amssymb (for \checkmark)
+%
+% P2 formulas on an element with local coordinate xi in [0,1]:
+%   vertex at xi = 1: xi(2 xi - 1)      vertex at xi = 0: (1 - xi)(1 - 2 xi)      midside: 4 xi (1 - xi)
+%   left element [0,1/2], xi = 2x :  vertex 8x^2 - 2x ,  derivative 16x - 2 ;  midside 8x - 16x^2 , derivative 8 - 32x
+%   right element [1/2,1], xi = 2x - 1 :  vertex 8x^2 - 14x + 6 , derivative 16x - 14 ;  midside (x=3/4) derivative 24 - 32x
+
+\definecolor{femA}{HTML}{B8860B}
+\definecolor{femB}{HTML}{9C3F7A}
+
+\begin{tikzpicture}[x=1cm,y=1cm,font=\footnotesize,>=Stealth]
+  \def\xs{5.85}     % panel width (cm)
+  \def\sU{1.1}      % cm per unit of the basis function
+  \def\yD{-1.95}    % baseline of the derivative row
+  \def\yC{-3.35}    % centre of the continuity chips
+
+  % row labels
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.6,0.5) {$\phi(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.6,\yD) {$\phi'(x)$};
+  \node[rotate=90,gray!70!black,font=\scriptsize] at (-0.6,\yC) {$\phi\in\,?$};
+
+  %=================================================== LEFT: P1 hat functions
+  \begin{scope}[shift={(0,0)}]
+    \node[femA,font=\footnotesize\bfseries] at (0.5*\xs,2.3) {P1 hat functions (linear elements)};
+    \node[femA] at (0.5*\xs,1.87) {$\phi_i\in H^1_0(\Omega)$: continuous, $\phi_i'$ jumps at the nodes};
+
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    % neighbouring hats (faint)
+    \draw[femA!45,line width=0.9pt,dashed] (0,0)--({0.25*\xs},\sU)--({0.5*\xs},0);
+    \draw[femA!45,line width=0.9pt,dashed] ({0.5*\xs},0)--({0.75*\xs},\sU)--(\xs,0);
+    % highlighted hat phi_2 with its two-element support
+    \fill[femA!18] ({0.25*\xs},0)--({0.5*\xs},\sU)--({0.75*\xs},0)--cycle;
+    \draw[femA,line width=1.4pt] ({0.25*\xs},0)--({0.5*\xs},\sU)--({0.75*\xs},0);
+    \node[femA!70!black,above,inner sep=1.5pt,font=\scriptsize] at ({0.25*\xs},\sU) {$\phi_1$};
+    \node[femA!70!black,above,inner sep=1.5pt,font=\scriptsize] at ({0.5*\xs},\sU) {$\phi_2$};
+    \node[femA!70!black,above,inner sep=1.5pt,font=\scriptsize] at ({0.75*\xs},\sU) {$\phi_3$};
+    % nodes
+    \foreach \j in {0,...,4}{
+      \fill[gray!60!black] ({\xs*\j/4},0) circle (0.05);
+      \node[below,inner sep=2pt,font=\scriptsize] at ({\xs*\j/4},-0.03) {$x_\j$};
+    }
+
+    % derivative of phi_2 : +4 on (x1,x2), -4 on (x2,x3), 0 elsewhere
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \foreach \j in {0,...,4}{
+        \draw[gray!45,densely dotted,line width=0.4pt] ({\xs*\j/4},-1.0)--({\xs*\j/4},1.0);
+      }
+      \draw[femA,line width=1.4pt] (0,0)--({0.25*\xs},0);
+      \draw[femA,line width=1.4pt] ({0.25*\xs},0.8)--({0.5*\xs},0.8);
+      \draw[femA,line width=1.4pt] ({0.5*\xs},-0.8)--({0.75*\xs},-0.8);
+      \draw[femA,line width=1.4pt] ({0.75*\xs},0)--(\xs,0);
+      \draw[femA!60,densely dotted,line width=0.6pt] ({0.25*\xs},0)--({0.25*\xs},0.8);
+      \draw[femA!60,densely dotted,line width=0.6pt] ({0.5*\xs},0.8)--({0.5*\xs},-0.8);
+      \draw[femA!60,densely dotted,line width=0.6pt] ({0.75*\xs},-0.8)--({0.75*\xs},0);
+      \node[left,font=\scriptsize,inner sep=2pt] at (0,0.8) {$4$};
+      \node[left,font=\scriptsize,inner sep=2pt] at (0,0) {$0$};
+      \node[left,font=\scriptsize,inner sep=2pt] at (0,-0.8) {$-4$};
+      \node[femA!80!black,font=\scriptsize,anchor=west,inner sep=2pt] at ({0.5*\xs+0.1},0.45) {$\phi_2'$ jumps};
+    \end{scope}
+
+    % continuity chips
+    \begin{scope}[shift={(0,\yC)}]
+      \node[draw=femA,fill=femA!22,rounded corners=3pt,line width=0.6pt,minimum width=1.25cm,minimum height=0.46cm,inner sep=1pt] at ({\xs*0.2},0) {$C^0\;\checkmark$};
+      \node[draw=gray!60,fill=gray!10,text=gray!70!black,rounded corners=3pt,line width=0.6pt,minimum width=1.25cm,minimum height=0.46cm,inner sep=1pt] at ({\xs*0.5},0) {$C^1\;\times$};
+      \node[draw=femA,fill=femA!22,rounded corners=3pt,line width=0.6pt,minimum width=1.25cm,minimum height=0.46cm,inner sep=1pt] at ({\xs*0.8},0) {$H^1\;\checkmark$};
+    \end{scope}
+  \end{scope}
+
+  %=================================================== RIGHT: P2 quadratic basis
+  \begin{scope}[shift={(7.2,0)}]
+    \node[femB,font=\footnotesize\bfseries] at (0.5*\xs,2.3) {P2 basis (quadratic elements)};
+    \node[femB] at (0.5*\xs,1.87) {$\phi\in H^1_0(\Omega)$: continuous, $\phi'$ jumps between elements};
+
+    \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+    % midside functions (dashed, light)
+    \draw[femB!50,line width=0.9pt,dashed,samples=60,domain=0:0.5] plot ({\xs*\x},{\sU*(8*\x-16*\x*\x)});
+    \draw[femB!50,line width=0.9pt,dashed,samples=60,domain=0.5:1] plot ({\xs*\x},{\sU*(4*(2*\x-1)*(2-2*\x))});
+    % vertex function at x = 1/2 (highlighted), with its negative lobes
+    \draw[femB,line width=1.4pt,samples=60,domain=0:0.5]  plot ({\xs*\x},{\sU*(8*\x*\x-2*\x)});
+    \draw[femB,line width=1.4pt,samples=60,domain=0.5:1]  plot ({\xs*\x},{\sU*(8*\x*\x-14*\x+6)});
+    \node[femB!70!black,above,inner sep=1.5pt,font=\scriptsize] at ({0.5*\xs},\sU) {vertex};
+    \node[femB!55!black,above,inner sep=1.5pt,font=\scriptsize] at ({0.25*\xs},{\sU}) {midside};
+    \node[femB!55!black,above,inner sep=1.5pt,font=\scriptsize] at ({0.75*\xs},{\sU}) {midside};
+    \node[femB!70!black,anchor=north,inner sep=1pt,font=\scriptsize] at ({0.125*\xs},{-\sU*0.125-0.01}) {$-1/8$};
+    % nodes: element ends filled, midside nodes hollow
+    \foreach \j in {0,2,4}{
+      \fill[gray!60!black] ({\xs*\j/4},0) circle (0.05);
+      \node[below,inner sep=2pt,font=\scriptsize] at ({\xs*\j/4},-0.03) {$x_\j$};
+    }
+    \foreach \j in {1,3}{
+      \draw[gray!60!black,fill=white,line width=0.5pt] ({\xs*\j/4},0) circle (0.05);
+      \node[below,inner sep=2pt,font=\scriptsize] at ({\xs*\j/4},-0.03) {$x_\j$};
+    }
+
+    % derivatives: vertex (solid), midside (dashed)
+    \begin{scope}[yshift=\yD cm]
+      \draw[gray!70,line width=0.4pt] (0,0)--(\xs,0);
+      \foreach \j in {0,2,4}{
+        \draw[gray!45,densely dotted,line width=0.4pt] ({\xs*\j/4},-1.0)--({\xs*\j/4},1.0);
+      }
+      \draw[femB!50,line width=0.9pt,dashed,samples=40,domain=0:0.5] plot ({\xs*\x},{0.1*(8-32*\x)});
+      \draw[femB!50,line width=0.9pt,dashed,samples=40,domain=0.5:1] plot ({\xs*\x},{0.1*(24-32*\x)});
+      \draw[femB,line width=1.4pt,samples=40,domain=0:0.5] plot ({\xs*\x},{0.1*(16*\x-2)});
+      \draw[femB,line width=1.4pt,samples=40,domain=0.5:1] plot ({\xs*\x},{0.1*(16*\x-14)});
+      \draw[femB!60,densely dotted,line width=0.6pt] ({0.5*\xs},0.6)--({0.5*\xs},-0.6);
+      \node[left,font=\scriptsize,inner sep=2pt] at (0,0.8) {$8$};
+      \node[left,font=\scriptsize,inner sep=2pt] at (0,0) {$0$};
+      \node[left,font=\scriptsize,inner sep=2pt] at (0,-0.8) {$-8$};
+      \node[femB!80!black,font=\scriptsize,anchor=east,inner sep=2pt] at ({0.97*\xs},0.68) {piecewise linear};
+    \end{scope}
+
+    % continuity chips
+    \begin{scope}[shift={(0,\yC)}]
+      \node[draw=femB,fill=femB!22,rounded corners=3pt,line width=0.6pt,minimum width=1.25cm,minimum height=0.46cm,inner sep=1pt] at ({\xs*0.2},0) {$C^0\;\checkmark$};
+      \node[draw=gray!60,fill=gray!10,text=gray!70!black,rounded corners=3pt,line width=0.6pt,minimum width=1.25cm,minimum height=0.46cm,inner sep=1pt] at ({\xs*0.5},0) {$C^1\;\times$};
+      \node[draw=femB,fill=femB!22,rounded corners=3pt,line width=0.6pt,minimum width=1.25cm,minimum height=0.46cm,inner sep=1pt] at ({\xs*0.8},0) {$H^1\;\checkmark$};
+    \end{scope}
+  \end{scope}
+
+  \node[gray!60!black,font=\scriptsize] at (6.55,{\yC-0.62}) {Same five nodes $x_j=j/4$: four linear elements (left) vs.\ two quadratic elements (right)};
+\end{tikzpicture}

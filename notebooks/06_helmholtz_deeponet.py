@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 06 · Operator learning with DeepONet
 #
-# *Companion notes, Section 7.7. Theory: Sections 6.1 to 6.4.*
+# *Lecture notes, Section 7.7. Theory: Sections 6.1 to 6.4.*
 #
 # **What changes from notebook 05.** Notebooks 04 and 05 trained one network for
 # *one* forcing $q$: a new forcing meant a new training run. Now we learn the

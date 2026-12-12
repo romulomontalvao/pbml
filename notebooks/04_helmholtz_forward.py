@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 04 · A complete PINN: the 2D Helmholtz equation
 #
-# *Companion notes, Section 7.5. Theory: Sections 5.1 to 5.5.*
+# *Lecture notes, Section 7.5. Theory: Sections 5.1 to 5.5.*
 #
 # **What changes from notebook 03.** Everything so far was one-dimensional and
 # first order, with measurements inside the domain. Now we solve a genuine

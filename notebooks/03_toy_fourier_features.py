@@ -14,7 +14,7 @@
 # %% [markdown]
 # # 03 · High frequencies and Fourier features
 #
-# *Companion notes, Section 7.4. Theory: Section 5.5 (spectral bias).*
+# *Lecture notes, Section 7.4. Theory: Sections 5.5 (spectral bias) and 5.6.*
 #
 # **What changes from notebook 02.** We keep the physics-informed setup of
 # notebook 02, but the function now oscillates five times faster:

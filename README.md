@@ -7,7 +7,8 @@ Federal University of Rio de Janeiro (UFRJ).
 The repository accompanies the lecture notes
 
 > R. M. Silva and A. L. G. A. Coutinho, *Physics-Based Machine Learning:
-> Lecture Notes*. arXiv (link to follow).
+> Lecture Notes*. arXiv:2612.17513, 2026.
+> [arxiv.org/abs/2612.17513](https://arxiv.org/abs/2612.17513)
 
 The notes start from the weighted residual methods behind finite elements and
 spectral methods, then build physics-informed neural networks (PINNs) and neural
@@ -177,9 +178,14 @@ If you use this material, please cite the notes:
 
 ```bibtex
 @misc{silva_coutinho_pbml,
-  author = {R\^omulo M. Silva and Alvaro L. G. A. Coutinho},
-  title  = {Physics-Based Machine Learning: Lecture Notes},
-  note   = {arXiv preprint, to appear}
+  author        = {R\^omulo M. Silva and Alvaro L. G. A. Coutinho},
+  title         = {Physics-Based Machine Learning: Lecture Notes},
+  year          = {2026},
+  eprint        = {2612.17513},
+  archivePrefix = {arXiv},
+  primaryClass  = {cs.LG},
+  doi           = {10.48550/arXiv.2612.17513},
+  url           = {https://arxiv.org/abs/2612.17513}
 }
 ```
 
